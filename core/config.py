@@ -1,22 +1,22 @@
-"""core/config.py -- model configuration, right-sized per task.
+"""core/config.py -- which model runs each step, and at what effort.
 
-The tagger's tag extraction and content gate are cheap classification jobs, so
-they run on the fast model; finding outdated SOP sections and writing the
-rewrites is quality-critical, so it runs on the stronger model. Splitting the
-pipeline this way instead of running everything on Opus cuts token cost by
-roughly 75% with no measurable drop in tagger accuracy on the eval set (re-run
-`python -m evals.run_eval` after changing a tier to confirm).
+Tag extraction and the content gate are classification, so they run on the
+small model. Finding stale sections and writing rewrites runs on the larger one.
+Re-run `python -m evals.run_eval --live` several times after changing either;
+single runs vary by a case or two.
 """
 
-# Cheap classification: release-note tag extraction, content gate, label generation.
-MODEL_FAST = "claude-haiku-4-5"
+# Tag extraction, content gate, label generation.
+MODEL_FAST = "claude-haiku-5-5"
+EFFORT_FAST = "low"
 
-# Quality-critical: finding outdated SOP sections and writing the rewrites.
-# Moved off Sonnet 4.6 on 2026-09-12: Sonnet 5 is the newer model and costs less
-# ($2/$10 per Mtok against $3/$15), so this is a straight upgrade rather than a
-# tradeoff. The pipeline passes no sampling parameters and no assistant prefill,
-# both of which Sonnet 5 rejects, so nothing else had to change.
+# Section analysis and rewrites. Sonnet 5.5 rejects the forced tool call that
+# analyze_sop() uses, so moving to it means switching that call to
+# messages.parse() and comparing the sections it flags before and after.
 MODEL_SMART = "claude-sonnet-5"
+EFFORT_SMART = "high"
 
-# Back-compat default for any caller that doesn't pick a tier.
-MODEL = MODEL_SMART
+
+def effort_kwargs(level):
+    """Request kwargs for an effort level, or none for a model without effort."""
+    return {"output_config": {"effort": level}} if level else {}

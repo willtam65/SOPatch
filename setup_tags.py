@@ -16,8 +16,8 @@ import re
 import json
 from dotenv import load_dotenv
 from core.confluence import get_sop_pages, set_page_labels, get_credentials
-from core.config import MODEL_FAST
-from core.llm import get_client, complete
+from core.config import MODEL_FAST, EFFORT_FAST, effort_kwargs
+from core.llm import get_client, complete, response_text
 
 load_dotenv()
 
@@ -49,17 +49,18 @@ SOP CONTENT:
     message = complete(
         client,
         model=MODEL_FAST,
-        max_tokens=256,
+        max_tokens=1024,
+        **effort_kwargs(EFFORT_FAST),
         messages=[{'role': 'user', 'content': prompt}]
     )
 
-    response_text = message.content[0].text.strip()
-    if '```' in response_text:
-        match = re.search(r'```(?:json)?\s*([\s\S]+?)```', response_text)
+    text = response_text(message)
+    if '```' in text:
+        match = re.search(r'```(?:json)?\s*([\s\S]+?)```', text)
         if match:
-            response_text = match.group(1).strip()
+            text = match.group(1).strip()
 
-    return json.loads(response_text)
+    return json.loads(text)
 
 
 def run_setup():

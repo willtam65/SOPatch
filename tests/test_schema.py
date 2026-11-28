@@ -10,6 +10,7 @@ from core.schema import (
     ANALYSIS_TOOL,
     AnalysisResult,
     FlaggedSection,
+    GateResult,
     sections_to_text,
 )
 
@@ -55,6 +56,10 @@ def test_tool_schema_matches_the_model():
     assert ANALYSIS_TOOL["name"] == "report_flagged_sections"
     item_props = ANALYSIS_TOOL["input_schema"]["properties"]["sections"]["items"]["properties"]
     assert set(item_props) == {"section", "current_wording", "why_outdated", "suggested_rewrite"}
+
+
+def test_gate_schema_has_the_fields_the_gate_reads():
+    assert set(GateResult.model_json_schema()["properties"]) == {"affected", "unaffected"}
 
 
 def test_ground_sections_drops_ungrounded():

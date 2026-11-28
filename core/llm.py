@@ -45,13 +45,57 @@ def _log_retry(state):
     )
 
 
-@retry(
+_RETRY_POLICY = dict(
     retry=retry_if_exception_type(RETRYABLE_ERRORS),
     wait=wait_random_exponential(min=1, max=20),
     stop=stop_after_attempt(4),
     before_sleep=_log_retry,
     reraise=True,
 )
+
+
+@retry(**_RETRY_POLICY)
 def complete(client, **kwargs):
     """Call client.messages.create(**kwargs), retrying on transient errors."""
     return client.messages.create(**kwargs)
+
+
+@retry(**_RETRY_POLICY)
+def parse(client, **kwargs):
+    """Call client.messages.parse(**kwargs) for structured output, with the same
+    retry policy. Pass a Pydantic model as `output_format`."""
+    return client.messages.parse(**kwargs)
+
+
+class ModelOutputError(Exception):
+    """The model returned nothing usable: it declined, it was cut off, or the
+    reply was empty. Never retried: a refusal is a decision, and a cutoff means
+    max_tokens is wrong for the task. Raised instead of returning an empty
+    result, because an empty result here would read as "nothing to change"."""
+
+
+def check_stop(message):
+    if message.stop_reason == "refusal":
+        details = getattr(message, "stop_details", None)
+        category = getattr(details, "category", None) or "unspecified"
+        raise ModelOutputError(f"model declined the request (category: {category})")
+    if message.stop_reason == "max_tokens":
+        raise ModelOutputError("reply was cut off at max_tokens")
+
+
+def response_text(message):
+    """The reply's text, read by block type. Current models can open a reply
+    with thinking blocks, so the first block is not necessarily the answer."""
+    check_stop(message)
+    text = "".join(b.text for b in message.content if b.type == "text").strip()
+    if not text:
+        raise ModelOutputError("reply contained no text")
+    return text
+
+
+def parsed_output(response):
+    """The validated Pydantic object from a parse() call, or ModelOutputError."""
+    check_stop(response)
+    if response.parsed_output is None:
+        raise ModelOutputError("structured output was missing from the reply")
+    return response.parsed_output

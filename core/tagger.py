@@ -26,10 +26,11 @@ import re
 import json
 from dotenv import load_dotenv
 from core.confluence import get_sop_pages, get_credentials
-from core.config import MODEL_FAST
+from core.config import MODEL_FAST, EFFORT_FAST, effort_kwargs
 from core.matching import matched_labels
-from core.llm import get_client, complete
+from core.llm import get_client, complete, parse, parsed_output, response_text
 from core.logging import get_logger
+from core.schema import GateResult
 
 load_dotenv()
 
@@ -74,17 +75,18 @@ RELEASE NOTE:
     message = complete(
         client,
         model=MODEL_FAST,
-        max_tokens=256,
+        max_tokens=1024,
+        **effort_kwargs(EFFORT_FAST),
         messages=[{'role': 'user', 'content': prompt}]
     )
 
-    response_text = message.content[0].text.strip()
-    if '```' in response_text:
-        match = re.search(r'```(?:json)?\s*([\s\S]+?)```', response_text)
+    text = response_text(message)
+    if '```' in text:
+        match = re.search(r'```(?:json)?\s*([\s\S]+?)```', text)
         if match:
-            response_text = match.group(1).strip()
+            text = match.group(1).strip()
 
-    return json.loads(response_text)
+    return json.loads(text)
 
 
 # ── Mode 1: Label-based matching ─────────────────────────────────────────────
@@ -158,10 +160,7 @@ def content_gate(client, release_note_text, sops):
 
 Mark an SOP as affected ONLY if the release note clearly and specifically requires changing that SOP's own steps, policies, or wording. If the SOP is merely related, adjacent, or only tangentially connected to the change, mark it UNAFFECTED. When in doubt, mark it unaffected -- a false alarm wastes a reviewer's time.
 
-Respond with ONLY a valid JSON object in this exact format, no explanation:
-{{"affected": ["page_id_1"], "unaffected": ["page_id_2", "page_id_3"]}}
-
-Use the Page ID values exactly as given.
+List every SOP in exactly one of affected or unaffected, using the Page ID values exactly as given.
 
 RELEASE NOTE:
 {release_note_text}
@@ -171,21 +170,15 @@ RELEASE NOTE:
 SOPs TO REVIEW:
 {sop_list}"""
 
-    message = complete(
+    response = parse(
         client,
         model=MODEL_FAST,
-        max_tokens=512,
+        max_tokens=4096,
+        output_format=GateResult,
+        **effort_kwargs(EFFORT_FAST),
         messages=[{'role': 'user', 'content': prompt}]
     )
-
-    response_text = message.content[0].text.strip()
-    if '```' in response_text:
-        match = re.search(r'```(?:json)?\s*([\s\S]+?)```', response_text)
-        if match:
-            response_text = match.group(1).strip()
-
-    result = json.loads(response_text)
-    return set(result.get('affected', []))
+    return set(parsed_output(response).affected)
 
 
 # ── Mode 2: Full content scan (fallback when no labels exist) ────────────────

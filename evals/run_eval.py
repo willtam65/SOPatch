@@ -189,12 +189,14 @@ def main(argv=None):
         print("\nDry run -- no API calls made. Re-run with --live for real metrics.")
         return 0
 
-    from core.config import MODEL
+    # The eval exercises the tagger, so record the tagger's model (read at run
+    # time, so an override of core.tagger.MODEL_FAST is what gets recorded).
+    from core import tagger
 
     rows = run_live(cases, gate=args.gate)
     summary = aggregate(rows)
     print_table(rows, summary)
-    save_results(rows, summary, MODEL, "latest-gated.json" if args.gate else "latest.json")
+    save_results(rows, summary, tagger.MODEL_FAST, "latest-gated.json" if args.gate else "latest.json")
     return 0
 
 

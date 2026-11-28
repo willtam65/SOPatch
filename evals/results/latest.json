@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-09-12T23:07:05.176688+00:00",
-  "model": "claude-sonnet-5",
+  "generated_at": "2026-11-28T22:21:58.730029+00:00",
+  "model": "claude-haiku-5-5",
   "summary": {
     "cases": 20,
-    "tp": 20,
-    "fp": 0,
-    "fn": 1,
-    "precision": 1.0,
-    "recall": 0.9523809523809523,
-    "f1": 0.975609756097561,
-    "exact_match": 19,
-    "exact_match_rate": 0.95
+    "tp": 18,
+    "fp": 1,
+    "fn": 3,
+    "precision": 0.9473684210526315,
+    "recall": 0.8571428571428571,
+    "f1": 0.9,
+    "exact_match": 17,
+    "exact_match_rate": 0.85
   },
   "cases": [
     {
@@ -18,40 +18,43 @@
       "summary": "AI chatbot launch (the canonical SOPatch demo note)",
       "hard": false,
       "extracted_tags": [
-        "agent-qa-scoring",
-        "chatbot-response-accuracy-review",
-        "inbound-volume-tracking",
-        "sla-clock-reset-criteria",
-        "ticket-escalation-from-chat",
-        "weekly-reporting-baseline"
+        "chat-escalation-handling",
+        "chatbot-response-qa",
+        "sla-clock-tracking",
+        "tier-1-ticket-triage",
+        "weekly-metrics-rebaselining"
       ],
       "predicted": [
         "qa",
-        "reporting",
-        "sla"
+        "sla",
+        "triage"
       ],
       "gold": [
         "qa",
         "reporting",
         "sla"
       ],
-      "tp": 3,
-      "fp": 0,
-      "fn": 0,
-      "exact_match": true,
-      "false_positives": [],
-      "false_negatives": []
+      "tp": 2,
+      "fp": 1,
+      "fn": 1,
+      "exact_match": false,
+      "false_positives": [
+        "triage"
+      ],
+      "false_negatives": [
+        "reporting"
+      ]
     },
     {
       "id": "sla_clock_change",
       "summary": "SLA clock start rule changes",
       "hard": false,
       "extracted_tags": [
-        "agent-response-tracking",
+        "agent-response-timing",
         "response-time-compliance",
         "sla-breach-review",
-        "sla-calculation",
-        "ticket-timing-measurement"
+        "sla-clock-start",
+        "sla-policy-change"
       ],
       "predicted": [
         "sla"
@@ -71,11 +74,12 @@
       "summary": "Inbound routing / priority matrix update",
       "hard": false,
       "extracted_tags": [
-        "inbound-ticket-triage",
-        "priority-assignment-workflow",
+        "inbound-ticket-routing",
+        "p1-escalation-routing",
         "queue-management-rules",
-        "senior-agent-escalation",
-        "ticket-intake-routing"
+        "senior-agent-assignment",
+        "ticket-intake-triage",
+        "ticket-priority-assignment"
       ],
       "predicted": [
         "triage"
@@ -95,9 +99,10 @@
       "summary": "New QA scorecard item",
       "hard": false,
       "extracted_tags": [
+        "agent-empathy-evaluation",
         "agent-qa-scoring",
-        "empathy-assessment",
-        "qa-scorecard-updates",
+        "qa-reviewer-calibration",
+        "qa-scorecard-update",
         "response-quality-review"
       ],
       "predicted": [
@@ -118,11 +123,11 @@
       "summary": "Weekly report adds a metric / trend rule",
       "hard": false,
       "extracted_tags": [
-        "metric-flagging",
-        "nps-tracking",
+        "metric-trend-analysis",
+        "nps-reporting",
         "report-assembly",
-        "trend-analysis-threshold",
-        "weekly-reporting"
+        "trend-threshold-flagging",
+        "weekly-cx-reporting"
       ],
       "predicted": [
         "reporting"
@@ -142,9 +147,11 @@
       "summary": "Office relocation (should flag nothing)",
       "hard": false,
       "extracted_tags": [
-        "badge-access-provisioning",
-        "desk-assignment-distribution",
-        "office-relocation-coordination"
+        "badge-access-reissue",
+        "desk-assignment",
+        "employee-onboarding-logistics",
+        "facilities-management",
+        "office-relocation"
       ],
       "predicted": [],
       "gold": [],
@@ -160,11 +167,12 @@
       "summary": "HR parental-leave policy (should flag nothing)",
       "hard": false,
       "extracted_tags": [
-        "employee-handbook-updates",
-        "parental-leave-eligibility",
-        "parental-leave-request-process",
-        "payroll-leave-deduction",
-        "time-off-policy-updates"
+        "hr-policy-update",
+        "leave-eligibility-review",
+        "leave-request-process",
+        "parental-leave-policy",
+        "payroll-leave-pay-processing",
+        "people-ops-handbook-compliance"
       ],
       "predicted": [],
       "gold": [],
@@ -180,10 +188,10 @@
       "summary": "Billing provider migration (should flag nothing)",
       "hard": false,
       "extracted_tags": [
+        "balance-reconciliation",
         "billing-provider-migration",
-        "cutover-balance-verification",
-        "invoice-numbering-system",
-        "invoice-reconciliation"
+        "finance-cutover-weekend",
+        "invoice-numbering"
       ],
       "predicted": [],
       "gold": [],
@@ -199,12 +207,11 @@
       "summary": "New P0 tier affecting both SLA and triage",
       "hard": false,
       "extracted_tags": [
-        "p0-intake-tagging",
-        "response-time-tracking",
-        "severity-classification",
+        "p0-severity-classification",
+        "response-time-sla-tracking",
+        "severity-tier-definitions",
         "sla-breach-review",
-        "sla-monitoring",
-        "ticket-triage"
+        "ticket-intake-triage"
       ],
       "predicted": [
         "sla",
@@ -228,8 +235,8 @@
       "extracted_tags": [
         "agent-qa-scoring",
         "qa-scorecard-process",
-        "quality-metrics-tracking",
         "report-assembly",
+        "weekly-cx-report",
         "weekly-reporting"
       ],
       "predicted": [
@@ -252,10 +259,10 @@
       "summary": "SLA breach stats added to weekly report",
       "hard": false,
       "extracted_tags": [
-        "report-template-updates",
+        "sla-breach-metrics",
         "sla-breach-review",
-        "sla-metrics-tracking",
-        "weekly-reporting"
+        "weekly-cx-reporting",
+        "weekly-reporting-template"
       ],
       "predicted": [
         "reporting",
@@ -277,12 +284,11 @@
       "summary": "Inbound queue moves to a new tool",
       "hard": false,
       "extracted_tags": [
-        "agent-queue-allocation",
-        "inbound-load-balancing",
-        "inbound-ticket-routing",
-        "queue-assignment-rules",
-        "queue-management-configuration",
-        "ticket-distribution-workflow"
+        "helpdesk-migration",
+        "inbound-queue-routing",
+        "queue-management",
+        "support-queue-setup",
+        "ticket-routing-rules"
       ],
       "predicted": [
         "triage"
@@ -302,43 +308,18 @@
       "summary": "QA described as 'conversation audit' (synonym -> likely missed)",
       "hard": true,
       "extracted_tags": [
-        "accuracy-scoring-workflow",
-        "agent-answer-verification",
-        "agent-performance-evaluation",
-        "post-resolution-accuracy-audit",
-        "resolved-ticket-review",
-        "senior-reviewer-qa-process"
-      ],
-      "predicted": [],
-      "gold": [
-        "qa"
-      ],
-      "tp": 0,
-      "fp": 0,
-      "fn": 1,
-      "exact_match": false,
-      "false_positives": [],
-      "false_negatives": [
-        "qa"
-      ]
-    },
-    {
-      "id": "rebaseline_euphemism",
-      "summary": "Reporting rebaseline described obliquely (likely missed)",
-      "hard": true,
-      "extracted_tags": [
-        "benchmark-comparison",
-        "channel-migration",
-        "dashboard-maintenance",
-        "data-annotation",
-        "performance-analysis",
-        "weekly-reporting"
+        "agent-answer-accuracy-review",
+        "agent-qa-scoring",
+        "audit-scoring-recording",
+        "post-resolution-audit",
+        "resolved-conversation-review",
+        "senior-reviewer-qa"
       ],
       "predicted": [
-        "reporting"
+        "qa"
       ],
       "gold": [
-        "reporting"
+        "qa"
       ],
       "tp": 1,
       "fp": 0,
@@ -348,15 +329,41 @@
       "false_negatives": []
     },
     {
+      "id": "rebaseline_euphemism",
+      "summary": "Reporting rebaseline described obliquely (likely missed)",
+      "hard": true,
+      "extracted_tags": [
+        "channel-mix-analysis",
+        "dashboard-annotation",
+        "kpi-benchmark-comparison",
+        "metrics-baseline-reset",
+        "period-over-period-reporting",
+        "week-over-week-reporting"
+      ],
+      "predicted": [],
+      "gold": [
+        "reporting"
+      ],
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "exact_match": false,
+      "false_positives": [],
+      "false_negatives": [
+        "reporting"
+      ]
+    },
+    {
       "id": "sla_pause_policy",
       "summary": "SLA clock pauses while waiting on the customer",
       "hard": false,
       "extracted_tags": [
-        "customer-response-waiting",
         "sla-breach-review",
-        "sla-calculation-logic",
-        "sla-clock-management",
-        "ticket-status-tracking"
+        "sla-clock-pause",
+        "sla-compliance-reporting",
+        "sla-policy-configuration",
+        "ticket-status-workflow",
+        "waiting-on-customer-status"
       ],
       "predicted": [
         "sla"
@@ -376,11 +383,11 @@
       "summary": "Mandatory QA calibration sessions",
       "hard": false,
       "extracted_tags": [
+        "agent-performance-review",
         "agent-qa-scoring",
         "qa-calibration",
-        "qa-rubric-standardization",
-        "reviewer-alignment",
-        "scorecard-consistency"
+        "qa-scorecard-rubric",
+        "reviewer-calibration-sessions"
       ],
       "predicted": [
         "qa"
@@ -399,7 +406,13 @@
       "id": "facilities_fire_drill",
       "summary": "Fire drill notice (should flag nothing)",
       "hard": false,
-      "extracted_tags": [],
+      "extracted_tags": [
+        "emergency-assembly-point",
+        "facilities-safety-drills",
+        "fire-drill-evacuation",
+        "office-emergency-procedures",
+        "stairwell-b-evacuation-route"
+      ],
       "predicted": [],
       "gold": [],
       "tp": 0,
@@ -416,10 +429,10 @@
       "extracted_tags": [
         "agent-performance-evaluation",
         "agent-qa-scoring",
-        "call-handling-accuracy-check",
+        "call-audit-sampling",
         "call-recording-review",
-        "conversation-quality-audit",
-        "team-lead-calibration"
+        "conversation-quality-grading",
+        "team-lead-coaching"
       ],
       "predicted": [
         "qa"
@@ -439,10 +452,11 @@
       "summary": "Reporting described obliquely as 'the numbers for leadership' (token-disjoint)",
       "hard": true,
       "extracted_tags": [
-        "leadership-metrics-compilation",
-        "monday-reporting-process",
-        "performance-benchmarking",
-        "weekly-reporting"
+        "kpi-metric-definitions",
+        "leadership-report-preparation",
+        "metric-comparison-baselines",
+        "weekly-leadership-reporting",
+        "weekly-metrics-compilation"
       ],
       "predicted": [
         "reporting"
@@ -462,23 +476,24 @@
       "summary": "Triage described as sorting incoming requests (token-disjoint)",
       "hard": true,
       "extracted_tags": [
-        "request-intake-workflow",
-        "ticket-routing",
-        "ticket-severity-classification",
-        "ticket-triage"
+        "request-intake",
+        "request-triage",
+        "severity-classification",
+        "ticket-assignment",
+        "ticket-routing"
       ],
-      "predicted": [
-        "triage"
-      ],
+      "predicted": [],
       "gold": [
         "triage"
       ],
-      "tp": 1,
+      "tp": 0,
       "fp": 0,
-      "fn": 0,
-      "exact_match": true,
+      "fn": 1,
+      "exact_match": false,
       "false_positives": [],
-      "false_negatives": []
+      "false_negatives": [
+        "triage"
+      ]
     }
   ]
 }

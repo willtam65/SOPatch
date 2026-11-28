@@ -1,9 +1,7 @@
-"""core/schema.py -- typed structured output for the analyzer.
+"""core/schema.py -- typed output for the analyzer and the content gate.
 
-Instead of asking the model for a free-text block format and parsing it back
-with a regex, the analyzer makes the model fill a typed tool call. The result is
-validated by Pydantic before anything downstream touches it, which removes a
-whole class of "the model formatted it slightly differently" parsing bugs.
+The analyzer forces a call to ANALYSIS_TOOL and validates its input with
+AnalysisResult. The content gate passes GateResult to messages.parse().
 
 The serialized block format is kept (sections_to_text) so the frontend and the
 Confluence push step, which already speak it, don't need to change.
@@ -23,6 +21,12 @@ class FlaggedSection(BaseModel):
 
 class AnalysisResult(BaseModel):
     sections: list[FlaggedSection] = Field(default_factory=list)
+
+
+class GateResult(BaseModel):
+    """Which candidate SOPs the release note affects, by Page ID."""
+    affected: list[str] = Field(description="Page IDs of SOPs the release note affects.")
+    unaffected: list[str] = Field(description="Page IDs of SOPs it does not affect.")
 
 
 # The tool the model is forced to call, so its output is structured, not free

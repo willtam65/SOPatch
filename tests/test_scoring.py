@@ -55,3 +55,19 @@ def test_aggregate_handles_empty_without_dividing_by_zero():
     assert summary["recall"] == 0.0
     assert summary["f1"] == 0.0
     assert summary["exact_match_rate"] == 0.0
+
+
+def test_live_eval_records_the_tagger_model(monkeypatch):
+    # The live path's imports only run with --live, so no other test reached them.
+    # It once recorded the analysis model while scoring the tagger.
+    import evals.run_eval as run_eval
+    from core import tagger
+
+    saved = {}
+    monkeypatch.setattr(run_eval, "run_live", lambda cases, gate: [])
+    monkeypatch.setattr(run_eval, "aggregate", lambda rows: {})
+    monkeypatch.setattr(run_eval, "print_table", lambda rows, summary: None)
+    monkeypatch.setattr(run_eval, "save_results",
+                        lambda rows, summary, model, name: saved.update(model=model, name=name))
+    assert run_eval.main(["--live"]) == 0
+    assert saved == {"model": tagger.MODEL_FAST, "name": "latest.json"}

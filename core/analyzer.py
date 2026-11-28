@@ -7,9 +7,9 @@ Returns flagged sections and suggested rewrites for each SOP.
 """
 
 from dotenv import load_dotenv
-from core.config import MODEL_SMART
+from core.config import MODEL_SMART, EFFORT_SMART, effort_kwargs
 from core.grounding import ground_sections
-from core.llm import get_client, complete
+from core.llm import get_client, complete, check_stop, response_text, ModelOutputError
 from core.logging import get_logger
 from core.schema import AnalysisResult, ANALYSIS_TOOL, sections_to_text
 
@@ -44,11 +44,13 @@ SOP CONTENT:
 
 
 def _extract_tool_input(message, tool_name):
-    """Pull the forced tool call's validated input out of the response."""
+    """Return the forced tool call's input. Raise if it is missing: an empty
+    result here would read as "this SOP needs no changes"."""
+    check_stop(message)
     for block in message.content:
         if getattr(block, 'type', None) == 'tool_use' and block.name == tool_name:
             return block.input
-    return {'sections': []}
+    raise ModelOutputError(f"reply had no {tool_name} call")
 
 
 def analyze_sop(client, release_note_text, sop):
@@ -61,7 +63,8 @@ def analyze_sop(client, release_note_text, sop):
     message = complete(
         client,
         model=MODEL_SMART,
-        max_tokens=4096,
+        max_tokens=8192,
+        **effort_kwargs(EFFORT_SMART),
         tools=[ANALYSIS_TOOL],
         tool_choice={'type': 'tool', 'name': ANALYSIS_TOOL['name']},
         messages=[
@@ -137,7 +140,8 @@ Output ONLY the new rewrite text -- no labels, no explanation, no preamble."""
     message = complete(
         client,
         model=MODEL_SMART,
-        max_tokens=1024,
+        max_tokens=4096,
+        **effort_kwargs(EFFORT_SMART),
         messages=[{'role': 'user', 'content': prompt}]
     )
-    return message.content[0].text.strip()
+    return response_text(message)
