@@ -1,15 +1,9 @@
-"""core/matching.py -- tag/label matching for the tagger.
+"""Match extracted tags against SOP labels.
 
-The tagger flags an SOP when an extracted release-note tag matches one of the
-SOP's labels. The original rule was exact string equality, which is brittle:
-the model extracts 'weekly-cx-reporting' but the label is 'weekly-reporting',
-so they never match and the SOP is missed. The eval surfaced exactly this --
-the misses were retrieval, not the model.
-
-This module replaces exact equality with token-aware matching: two hyphenated
-tags match if they're equal, if one's tokens are a subset of the other's, or if
-their token sets overlap strongly. It stays cheap and dependency-free (no
-embeddings) while recovering the near-misses. Pure functions, unit-tested.
+Exact string matching missed near misses: the model would extract
+'weekly-cx-reporting' when the label was 'weekly-reporting'. Two hyphenated tags
+match here if they are equal, if one's tokens are a subset of the other's, or if
+their token sets overlap enough. Pure functions, unit-tested.
 """
 
 from __future__ import annotations

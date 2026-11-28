@@ -1,8 +1,7 @@
-"""
-confluence.py -- SOPatch Confluence Integration
+"""SOPatch Confluence Integration
 
 Handles reading from and writing to Confluence pages via the REST API.
-Confluence is the source of truth for all SOPs -- no local SOP files needed.
+Confluence is the source of truth for SOPs, so no local SOP files are needed.
 """
 
 import os
@@ -219,7 +218,6 @@ def sanitize_for_html(text):
 
 def parse_analysis_blocks(analysis_text):
     """Parse Claude's structured analysis output into a list of dicts."""
-    import re
     blocks = []
     for raw in analysis_text.split('---'):
         raw = raw.strip()

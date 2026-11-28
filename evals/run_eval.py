@@ -39,7 +39,7 @@ def run_live(cases, gate=False):
     """Extract tags per case with Claude, match, and score. Returns per-case rows.
 
     With gate=True, the content gate re-checks the SOPs label matching missed
-    against their content -- the hybrid the live tagger runs by default."""
+    against their content, as the app does when SOPATCH_CONTENT_GATE=1."""
     import anthropic  # imported lazily so --dry-run and unit tests need no SDK
     from core.tagger import extract_tags_from_release_note, content_gate
 
@@ -83,11 +83,11 @@ def run_live(cases, gate=False):
 
 def run_replay():
     """Re-score the saved model outputs in results/latest.json with the current
-    matcher -- no API calls. Isolates a matching change: same extracted tags,
-    new predictions. Returns (rows, model)."""
+    matcher, without API calls, so a matcher change is measured on the same
+    extracted tags. Returns (rows, model)."""
     path = RESULTS_DIR / "latest.json"
     if not path.exists():
-        sys.exit("No results/latest.json to replay -- run --live first.")
+        sys.exit("No results/latest.json to replay. Run --live first.")
     data = json.loads(path.read_text())
     rows = []
     for case in data["cases"]:
@@ -186,7 +186,7 @@ def main(argv=None):
         print(f"Dataset OK: {len(CASES)} cases over {len(SOP_FIXTURES)} SOPs.")
         for case in cases:
             print(f"  {case['id']:<24} gold={_fmt_set(case['gold']) or '(none)'}")
-        print("\nDry run -- no API calls made. Re-run with --live for real metrics.")
+        print("\nDry run, no API calls made. Re-run with --live for real metrics.")
         return 0
 
     # The eval exercises the tagger, so record the tagger's model (read at run

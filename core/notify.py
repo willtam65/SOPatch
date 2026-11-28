@@ -1,4 +1,4 @@
-"""core/notify.py -- tell a reviewer when the auto-trigger flags SOPs.
+"""Tell a reviewer when the auto-trigger flags SOPs.
 
 When the Jira webhook runs SOPatch on its own, a human still approves the edits.
 This sends that reviewer a short message: what changed, which SOPs were flagged,

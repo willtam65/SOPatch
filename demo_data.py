@@ -1,5 +1,4 @@
-"""
-demo_data.py -- Self-contained sample data for SOPatch Demo Mode.
+"""Self-contained sample data for SOPatch Demo Mode.
 
 This module powers Demo Mode ONLY. It makes no network calls: the analysis
 result below is hardcoded, and the original SOP bodies are read from the

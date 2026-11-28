@@ -3,16 +3,13 @@
 The eval measures the core tagger decision: given a release note, which SOPs
 SHOULD be flagged as affected? Each case lists that gold set.
 
-The SOP label fixtures below mirror what setup_tags.py writes to Confluence in
-the live system. Keeping them in-repo lets the eval run with no Confluence
-connection, and pins the labels so the only moving part is the model's tag
-extraction -- which is exactly what we want to measure.
+The SOP label fixtures below mirror what setup_tags.py writes to Confluence.
+Keeping them in the repo lets the eval run without Confluence and holds the
+labels fixed, so only the model's tag extraction varies between runs.
 
-Some cases are marked hard=True: they describe a process using wording that
-diverges from the SOP's labels (a renamed process, a synonym). Exact-label
-intersection is brittle there, so recall on those cases is honestly below 100%.
-That gap is the point -- surfacing it is what an eval is for, and "fix the
-retrieval, not the model" is the lesson it teaches.
+Cases marked hard=True describe a process in wording that differs from the
+SOP's labels (a renamed process, a synonym). Those are the cases label matching
+is most likely to miss.
 """
 
 from __future__ import annotations

@@ -1,24 +1,12 @@
-"""
-tagger.py -- SOPatch AI Matching Engine
+"""Decide which SOPs a release note affects.
 
-Loads SOPs directly from Confluence (labels + content).
-Uses Claude to extract semantic tags from the release note,
-then matches those against each SOP's native Confluence labels.
+SOPs and their labels come from Confluence. The model extracts tags from the
+release note, and a token-aware matcher compares them with each SOP's labels.
+With SOPATCH_CONTENT_GATE=1, the SOPs the labels missed get a second check
+against their content. Only matched SOPs go to the analyzer.
 
-No local files or external registries -- Confluence is the single source of truth.
-
-Matching flow:
-  1. Fetch all SOP pages from Confluence (with their labels)
-  2. Claude reads the release note and extracts relevant tags
-  3. Token-aware match of those tags against each SOP's labels (cheap, no extra call)
-  4. Content gate (opt-in, SOPATCH_CONTENT_GATE=1): re-check the SOPs the labels
-     missed against their actual content with one call, to lift recall at a
-     measured precision cost
-  5. Only matched SOPs go to the full analyzer
-
-Fallback (no labels set):
-  If SOPs have no labels yet, the content gate scans every SOP instead.
-  Run setup_tags.py to generate and write labels to Confluence.
+If no SOP has labels yet, the content gate checks every SOP. Run setup_tags.py
+to write labels to Confluence.
 """
 
 import os
@@ -141,15 +129,11 @@ def content_gate_enabled():
 
 
 def content_gate(client, release_note_text, sops):
-    """Ask Claude which of these SOPs are affected, reading their actual content.
+    """Ask the model which of these SOPs the release note affects, given their
+    content. Returns the affected page_ids.
 
-    This is the content-aware stage: it catches SOPs label matching misses
-    because the model's extracted tags didn't happen to overlap a label string.
-    Returns the set of affected page_ids. Used both as the recall booster in
-    match_with_labels and as the full fallback scan when no labels exist.
-
-    At a few dozen SOPs this is cheaper and more accurate than embeddings; a
-    vector index would only earn its keep at thousands of documents.
+    Used to re-check SOPs the label match missed, and as the full scan when no
+    SOP has labels. At a few dozen SOPs this is simpler than an embeddings index.
     """
     sop_list = '\n\n'.join(
         f"Page ID: {sop['page_id']}\nTitle: {sop['title']}\n\n{sop['content']}"

@@ -1,9 +1,8 @@
 """Pure, deterministic scoring for the SOPatch tagger eval.
 
-Deliberately free of any LLM/API/network code so it can be unit-tested without
-credentials -- this is the part CI runs on every push. The tagger decision is a
-set-prediction problem (which SOPs are affected?), so we score it with the
-standard set metrics: precision, recall, F1, plus exact-set-match rate.
+No API or network code, so CI can unit-test it without credentials. The
+tagger's output is a set of SOPs, scored with precision, recall, F1 and the
+exact-set-match rate.
 """
 
 from __future__ import annotations

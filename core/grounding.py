@@ -1,13 +1,8 @@
-"""core/grounding.py -- drop hallucinated edits.
+"""Drop edits whose quoted text isn't in the SOP.
 
-The analyzer is told to quote the SOP's existing wording it wants to change. If
-that quoted "current wording" doesn't actually appear in the source SOP, the
-model invented it -- a hallucinated edit. In a tool that pushes changes back to
-a real wiki, showing a confident edit to a sentence that doesn't exist is a
-liability, so we drop any flagged section whose quoted current wording can't be
-found in the source.
-
-This is a check we write, not a model setting. Pure functions, unit-tested.
+The analyzer quotes the current wording of each section it wants to change. If
+that quote doesn't appear in the source SOP, the model made it up, so the edit
+is dropped before a reviewer sees it. Pure functions, unit-tested.
 """
 
 from __future__ import annotations

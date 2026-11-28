@@ -1,9 +1,7 @@
-"""core/llm.py -- shared Anthropic client and retry policy.
+"""Anthropic client, retry policy, and helpers for reading replies.
 
-A single place to create the client and call the model, so a transient failure
-(rate limit, 5xx, dropped connection, timeout) is retried with exponential
-backoff instead of killing the request. Non-retryable errors (bad request, auth)
-are raised immediately -- retrying those just wastes time and tokens.
+Rate limits, 5xx errors, dropped connections and timeouts are retried with
+exponential backoff. Bad requests and auth errors raise immediately.
 """
 
 from __future__ import annotations
@@ -68,10 +66,10 @@ def parse(client, **kwargs):
 
 
 class ModelOutputError(Exception):
-    """The model returned nothing usable: it declined, it was cut off, or the
-    reply was empty. Never retried: a refusal is a decision, and a cutoff means
-    max_tokens is wrong for the task. Raised instead of returning an empty
-    result, because an empty result here would read as "nothing to change"."""
+    """The model declined, was cut off, or returned nothing usable.
+
+    Not retried. Callers raise it instead of returning an empty result, which
+    would read as "nothing to change"."""
 
 
 def check_stop(message):

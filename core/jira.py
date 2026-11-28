@@ -1,4 +1,4 @@
-"""core/jira.py -- turn a Jira webhook event into a change note.
+"""Turn a Jira webhook event into a change note.
 
 The automated trigger. Instead of a human remembering to paste a release note,
 Jira posts a webhook when a version ships or an issue is labelled as a policy or

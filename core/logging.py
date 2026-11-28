@@ -1,4 +1,4 @@
-"""core/logging.py -- structured (JSON) logging via structlog.
+"""Structured (JSON) logging via structlog.
 
 Replaces scattered print() calls with structured events that carry context
 (release-note size, affected counts, errors) so the deployed app's logs are

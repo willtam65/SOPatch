@@ -1,4 +1,4 @@
-"""core/sections.py -- parse the analyzer's wire format into review sections.
+"""Parse the analyzer's wire format into review sections.
 
 The analyzer serialises each flagged SOP as `---`-delimited blocks with SECTION /
 CURRENT WORDING / WHY OUTDATED / SUGGESTED REWRITE labels (the same shape the

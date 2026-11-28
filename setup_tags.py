@@ -1,11 +1,10 @@
-"""
-setup_tags.py -- SOPatch First-Time Setup
+"""SOPatch First-Time Setup
 
 Run this script once when onboarding SOPatch to a new company.
 Fetches all SOP pages from Confluence, uses Claude to generate semantic tags,
 and writes them directly as native Confluence labels on each page.
 
-No external files needed -- the labels live in Confluence alongside the SOPs.
+The labels live in Confluence next to the SOPs, so no other files are needed.
 Re-run this script whenever SOPs are significantly restructured or renamed.
 
 Usage:
@@ -87,7 +86,7 @@ def run_setup():
             print(f"    Error: {e}")
 
     print("\nDone. Labels are now visible on each SOP page in Confluence.")
-    print("SOPatch will use these labels for matching -- no local files needed.")
+    print("SOPatch will match release notes against these labels.")
     print("Re-run this script only if SOPs are significantly restructured.")
 
 

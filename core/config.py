@@ -1,4 +1,4 @@
-"""core/config.py -- which model runs each step, and at what effort.
+"""Which model runs each step, and at what effort.
 
 Tag extraction and the content gate are classification, so they run on the
 small model. Finding stale sections and writing rewrites runs on the larger one.

@@ -1,5 +1,4 @@
-"""
-app.py -- SOPatch Web Application
+"""SOPatch Web Application
 
 Main entry point. Serves the web UI and handles:
 - POST /analyze: loads SOPs from Confluence, runs AI matching + analysis
@@ -48,8 +47,8 @@ def request_demo_enabled(data):
     """
     Demo Mode for a single API call. Enabled if the process-wide env flag is
     set, or the frontend (rendered in demo mode) sent {"demo": true}.
-    Demo Mode is only ever entered explicitly -- a failed live Confluence call
-    never falls back to demo.
+    Demo Mode is only entered explicitly. A failed live Confluence call never
+    falls back to demo.
     """
     return env_demo_enabled() or bool(data.get('demo'))
 

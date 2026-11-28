@@ -1,4 +1,4 @@
-"""core/schema.py -- typed output for the analyzer and the content gate.
+"""Typed output for the analyzer and the content gate.
 
 The analyzer forces a call to ANALYSIS_TOOL and validates its input with
 AnalysisResult. The content gate passes GateResult to messages.parse().
@@ -29,9 +29,7 @@ class GateResult(BaseModel):
     unaffected: list[str] = Field(description="Page IDs of SOPs it does not affect.")
 
 
-# The tool the model is forced to call, so its output is structured, not free
-# text. Mirrors FlaggedSection; kept explicit so the schema sent to the API is
-# obvious at the call site.
+# The tool analyze_sop() makes the model call. Mirrors FlaggedSection.
 ANALYSIS_TOOL = {
     "name": "report_flagged_sections",
     "description": "Report every SOP section made outdated by the release note.",

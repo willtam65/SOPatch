@@ -1,5 +1,4 @@
-"""
-analyzer.py -- SOPatch Claude Analysis Engine
+"""SOPatch Claude Analysis Engine
 
 Takes the release note and a list of affected SOPs.
 Sends each SOP to Claude with the release note for comparison.
@@ -72,8 +71,8 @@ def analyze_sop(client, release_note_text, sop):
         ]
     )
 
-    # Structured output: the model is forced to call the tool, so we read and
-    # validate its input instead of regex-parsing free text.
+    # The model has to call the tool, so its input is the result. Pydantic
+    # validates it; a missing call raises.
     result = AnalysisResult(**_extract_tool_input(message, ANALYSIS_TOOL['name']))
 
     # Grounding guard: drop any flagged section whose quoted current wording

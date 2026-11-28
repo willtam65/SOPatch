@@ -1,17 +1,14 @@
-"""scripts/shoot_docs.py -- regenerate the screenshots in docs/.
+"""Regenerate the screenshots in docs/ from the running app.
 
-The README's screenshots went stale the moment the UI changed, which is the
-normal fate of hand-captured images. This script regenerates them from the real
-app so they can never drift far: it boots SOPatch in Demo Mode against a throwaway
-database, seeds a representative review queue, drives the actual UI, and writes
-the PNGs the README points at.
+Starts SOPatch in demo mode against a throwaway database, seeds a review queue,
+drives the UI with Playwright and writes the PNGs the README uses.
 
     pip install -r requirements-dev.txt
     playwright install chromium
     python scripts/shoot_docs.py
 
-Demo Mode makes no external calls, so this needs no API keys and touches nothing
-real. It writes only to docs/ and a temp directory.
+Demo mode makes no external calls, so no API keys are needed. It writes only to
+docs/ and a temp directory.
 """
 
 from __future__ import annotations

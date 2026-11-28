@@ -1,14 +1,9 @@
-"""core/store.py -- persistence for automated review runs and their audit trail.
+"""Review runs and their audit log, stored in SQLite.
 
-When the Jira webhook (or a manual analysis) flags SOPs, SOPatch records the run
-so a reviewer can open it later, approve or reject the drafted edits, and leave a
-record that survives a restart. Backed by SQLite from the standard library, so
-there is no new dependency and the demo needs no external database.
-
-Every state change also appends an append-only audit event, so a change is
-traceable end to end: from the Jira source, to the SOPs it flagged, to the
-approval decision and who made it. That audit trail is the point of the review
-loop, not a side effect.
+A run is saved when the Jira webhook (or a manual analysis) flags SOPs, so a
+reviewer can approve or reject it later and the record survives a restart.
+Every state change also appends a row to audit_events, which is never updated,
+so an edit can be traced from the Jira source to whoever approved it.
 """
 
 from __future__ import annotations
