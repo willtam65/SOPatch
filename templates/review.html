@@ -1,208 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Review {{ run.source }} &middot; SOPatch</title>
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.3.0/dist/tabler-icons.min.css"/>
-  <link rel="stylesheet" href="/static/style.css"/>
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('sopatch-theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    })();
-  </script>
-  <style>
-    /* The app shell locks body scrolling; review pages are documents, so scroll. */
-    body { overflow: auto !important; }
-    .review-wrap { max-width: 860px; margin: 0 auto; padding: 28px 24px 80px; }
-    .crumb { font-size: 13px; color: var(--text-3); margin-bottom: 16px; }
-    .crumb a { color: var(--text-2); text-decoration: none; }
-    .crumb a:hover { color: var(--text); }
-    .review-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 4px; }
-    .review-title { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
-    .review-sub { font-size: 13px; color: var(--text-2); margin-bottom: 20px; }
-    .status-badge {
-      display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px;
-      border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
-      border: 1px solid transparent;
-    }
-    .status-pending  { background: var(--warn-bg);    color: var(--warn-text);    border-color: var(--warn-border); }
-    .status-approved { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
-    .status-rejected { background: var(--danger-bg);  color: var(--danger-text);  border-color: var(--danger-border); }
-    .change-note {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r);
-      padding: 14px 16px; font-size: 13px; line-height: 1.6; color: var(--text);
-      white-space: pre-wrap; margin-bottom: 24px;
-    }
-    .section-label {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-      color: var(--text-3); margin: 26px 0 12px;
-    }
-    .sop-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-      box-shadow: var(--shadow); padding: 18px 20px; margin-bottom: 16px;
-    }
-    .sop-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
-    .tag {
-      font-family: var(--mono); font-size: 11px; color: var(--text-2);
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px;
-    }
-    .edit { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px; }
-    .edit-name { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-    .edit-why { font-size: 12.5px; color: var(--text-2); line-height: 1.6; margin-bottom: 10px; }
-    .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 640px) { .ba { grid-template-columns: 1fr; } }
-    .ba-col { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
-    .ba-head { font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
-               padding: 6px 10px; color: var(--text-3); background: var(--surface-2); }
-    .ba-body { padding: 10px; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; }
-    .ba-before .ba-body { color: var(--text-2); }
-    .ba-after  { border-color: var(--success-border); }
-    .ba-after .ba-head { background: var(--success-bg); color: var(--success-text); }
-    .decision-bar {
-      position: sticky; bottom: 0; margin-top: 28px; padding: 16px 0 4px;
-      background: linear-gradient(to top, var(--bg) 70%, transparent);
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-    .btn {
-      display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border-strong);
-      background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px;
-      padding: 9px 16px; border-radius: var(--r); cursor: pointer; font-family: inherit;
-    }
-    .btn:hover { background: var(--surface-2); }
-    .btn-approve { background: var(--brand); border-color: var(--brand); color: #fff; }
-    .btn-approve:hover { background: var(--brand-700); }
-    .btn-reject:hover { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .decided-note { font-size: 13px; color: var(--text-2); }
-    .grounded { font-size: 12px; color: var(--success-text); display: inline-flex; align-items: center; gap: 5px; }
-    .audit { margin-top: 34px; }
-    .audit ul { list-style: none; }
-    .audit li { display: flex; gap: 10px; font-size: 12.5px; padding: 6px 0; color: var(--text-2); }
-    .audit .ev { font-weight: 600; color: var(--text); min-width: 78px; text-transform: capitalize; }
-    .audit .ts { font-family: var(--mono); color: var(--text-3); white-space: nowrap; }
-    .empty-note { color: var(--text-2); font-size: 13px; padding: 8px 0; }
-  </style>
+{% include '_head.html' %}
+  <title>Review #{{ run.id }}: {{ run.source }} &middot; SOPatch</title>
 </head>
 <body>
 
-<div class="header">
-  <a href="/" class="brand-lockup brand-link" title="SOPatch home" aria-label="SOPatch home">
-    <div class="brand-mark"><i class="ti ti-file-diff" aria-hidden="true"></i></div>
-    <span class="brand-name">SOPatch</span>
-  </a>
-  <span class="header-divider"></span>
-  <nav class="nav-tabs">
-    <a href="/" class="nav-tab"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</a>
-    <a href="/reviews" class="nav-tab active"><i class="ti ti-inbox" aria-hidden="true"></i>Review queue</a>
-  </nav>
-  <div class="header-right">
-    <nav class="header-nav">
-      <a href="https://github.com/willtam65/SOPatch" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-    <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme"><i class="ti ti-moon" aria-hidden="true"></i></button>
-    <span class="avatar">WT</span>
-  </div>
-</div>
+{% set active = 'reviews' %}
+{% include '_topbar.html' %}
 
-{% if demo_mode %}
-<div class="demo-banner">DEMO MODE: sample data, no live Confluence connection</div>
-{% endif %}
-
-<div class="review-wrap">
+<main class="page">
   <div class="crumb"><a href="/reviews">Review queue</a> / Review #{{ run.id }}</div>
 
-  <div class="review-head">
-    <div class="review-title" style="flex:1">{{ run.source }}</div>
-    {% set s = run.status %}
-    <span class="status-badge status-{{ s }}">
-      <i class="ti {{ 'ti-clock' if s == 'pending' else ('ti-circle-check' if s == 'approved' else 'ti-circle-x') }}" aria-hidden="true"></i>
-      {{ s }}
-    </span>
+  <div class="page-head">
+    <h1>{{ run.source }}</h1>
+    <span class="status-badge status-{{ run.status }}">{{ run.status }}</span>
   </div>
-  <div class="review-sub">
-    Flagged {{ run.affected_count }} SOP{{ '' if run.affected_count == 1 else 's' }}
-    &middot; detected {{ run.created_at }}
-    {% if run.decided_at %} &middot; {{ run.status }} by {{ run.approver }} at {{ run.decided_at }}{% endif %}
+  <div class="byline">
+    {{ run.affected_count }} SOP{{ '' if run.affected_count == 1 else 's' }} flagged
+    &middot; detected {{ run.created_at | when }}
+    {% if run.decided_at %} &middot; {{ run.status }} by {{ run.approver }} at {{ run.decided_at | when }}{% endif %}
   </div>
 
-  <div class="section-label">Change that triggered this</div>
+  <h2 class="label">Change that triggered this</h2>
   <div class="change-note">{{ run.change_note }}</div>
 
-  <div class="section-label">Flagged SOPs and drafted edits</div>
+  <h2 class="label">Drafted edits</h2>
   {% if not flagged %}
-  <div class="empty-note">No SOPs were affected by this change.</div>
+  <p class="also">This change didn't affect any SOPs.</p>
   {% endif %}
   {% for sop in flagged %}
-  <div class="sop-card">
-    <div class="sop-title"><i class="ti ti-file-text" aria-hidden="true"></i>{{ sop.title }}</div>
+  <section class="sop">
+    <div class="sop-head">
+      <h2>{{ sop.title }}</h2>
+      <span class="sop-count">{{ sop.sections | length }} section{{ '' if sop.sections | length == 1 else 's' }}</span>
+    </div>
     {% if sop.matching_tags %}
-    <div class="tag-row">{% for t in sop.matching_tags %}<span class="tag">{{ t }}</span>{% endfor %}</div>
+    <div class="labels">{{ sop.matching_tags | join(' · ') }}</div>
+    {% else %}
+    <div class="labels">matched on content</div>
     {% endif %}
     {% for sec in sop.sections %}
     <div class="edit">
-      <div class="edit-name">{{ sec.section }}</div>
-      {% if sec.why_outdated %}<div class="edit-why">{{ sec.why_outdated }}</div>{% endif %}
-      <div class="ba">
-        <div class="ba-col ba-before">
-          <div class="ba-head">Current</div>
-          <div class="ba-body">{{ sec.current_wording or '(no current wording quoted)' }}</div>
-        </div>
-        <div class="ba-col ba-after">
-          <div class="ba-head">Suggested</div>
-          <div class="ba-body">{{ sec.suggested_rewrite }}</div>
-        </div>
+      <div>
+        <h3 class="step">{{ sec.section | replace(' -- ', ': ') }}</h3>
+        <div class="redline" data-before="{{ sec.current_wording }}" data-after="{{ sec.suggested_rewrite }}">{{ sec.suggested_rewrite }}</div>
       </div>
+      {% if sec.why_outdated %}
+      <aside class="why">
+        <div class="why-label">Why this changed</div>
+        {{ sec.why_outdated | replace(' -- ', ', ') }}
+      </aside>
+      {% endif %}
     </div>
     {% endfor %}
-  </div>
+  </section>
   {% endfor %}
 
   {% if flagged %}
-  <div style="margin-top:16px"><span class="grounded"><i class="ti ti-shield-check" aria-hidden="true"></i>Every suggested edit passed the grounding guard: its quoted current wording exists in the source SOP.</span></div>
+  <p class="grounded">Each edit replaces wording that was found in its SOP. Edits that quoted text the SOP doesn't contain were dropped before this page was made.</p>
   {% endif %}
 
   <div class="decision-bar" id="decision-bar">
     {% if run.status == 'pending' %}
-    <button class="btn btn-approve" id="btn-approve" onclick="decide('approved')"><i class="ti ti-check" aria-hidden="true"></i>Approve edits</button>
-    <button class="btn btn-reject" id="btn-reject" onclick="decide('rejected')"><i class="ti ti-x" aria-hidden="true"></i>Reject</button>
-    <span class="decided-note" id="decide-hint">{% if demo_mode %}Demo: your decision is recorded and audited; nothing is pushed to Confluence.{% else %}Approving records the decision and pushes the approved edits to Confluence.{% endif %}</span>
+    <button class="btn solid" id="btn-approve" onclick="decide('approved')">Approve edits</button>
+    <button class="btn reject" id="btn-reject" onclick="decide('rejected')">Reject</button>
+    <span class="decided-note" id="decide-hint">{% if demo_mode %}Demo: the decision is recorded in the audit trail, and nothing is sent to Confluence.{% else %}Approving records the decision and pushes these edits to Confluence.{% endif %}</span>
     {% else %}
-    <span class="decided-note"><i class="ti {{ 'ti-circle-check' if run.status == 'approved' else 'ti-circle-x' }}" aria-hidden="true"></i> {{ run.status | capitalize }} by {{ run.approver }} at {{ run.decided_at }}.</span>
+    <span class="decided-note">{{ run.status | capitalize }} by {{ run.approver }} at {{ run.decided_at | when }}.</span>
     {% endif %}
   </div>
 
-  <div class="audit">
-    <div class="section-label" style="margin-top:0">Audit trail</div>
+  <section class="audit">
+    <h2 class="label">Audit trail</h2>
     <ul id="audit-list">
       {% for e in run.audit %}
-      <li><span class="ts">{{ e.at }}</span> <span class="ev">{{ e.event }}</span> <span>{{ e.detail }}{% if e.actor and e.actor != 'system' %} &middot; {{ e.actor }}{% endif %}</span></li>
+      <li><span class="ts">{{ e.at | when }}</span> <span class="ev">{{ e.event }}</span> <span>{{ e.detail }}{% if e.actor and e.actor != 'system' %} &middot; {{ e.actor }}{% endif %}</span></li>
       {% endfor %}
     </ul>
-  </div>
-</div>
+  </section>
+</main>
 
 <script>
-  function syncThemeIcon() {
-    const icon = document.querySelector('#theme-toggle i');
-    if (icon) icon.className = document.documentElement.dataset.theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
-  }
-  function toggleTheme() {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('sopatch-theme', next); } catch (e) {}
-    syncThemeIcon();
-  }
-  syncThemeIcon();
-
   const RUN_ID = {{ run.id }};
+
+  // Same format as the server's `when` filter: 2026-11-29 02:21 UTC.
+  function when(iso) {
+    const d = new Date(iso);
+    return isNaN(d) ? iso : d.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+  }
+
   async function decide(decision) {
     const approve = document.getElementById('btn-approve');
     const reject = document.getElementById('btn-reject');
@@ -216,13 +103,14 @@
       });
       if (!res.ok) throw new Error('request failed');
       const data = await res.json();
-      const cls = data.status === 'approved' ? 'approved' : 'rejected';
+
       const badge = document.querySelector('.status-badge');
       if (badge) {
-        badge.className = 'status-badge status-' + cls;
-        badge.innerHTML = `<i class="ti ${cls === 'approved' ? 'ti-circle-check' : 'ti-circle-x'}"></i> ${data.status}`;
+        badge.className = 'status-badge status-' + data.status;
+        badge.textContent = data.status;
       }
-      // Say what actually happened to the edits, not just that a button was clicked.
+
+      // Say what happened to the edits, not only that a button was clicked.
       let pushNote = '';
       const p = data.push;
       if (p && p.demo) {
@@ -231,16 +119,18 @@
         pushNote = ` Pushed ${p.pushed} of ${p.attempted} SOP(s) to Confluence` +
                    (p.failed ? `, ${p.failed} failed (see the audit trail).` : '.');
       }
-      document.getElementById('decision-bar').innerHTML =
-        `<span class="decided-note"><i class="ti ${cls === 'approved' ? 'ti-circle-check' : 'ti-circle-x'}"></i> ${data.status[0].toUpperCase()+data.status.slice(1)} by ${data.approver} at ${data.decided_at}.${pushNote}</span>`;
+      const note = document.createElement('span');
+      note.className = 'decided-note';
+      note.textContent = `${data.status[0].toUpperCase() + data.status.slice(1)} by ${data.approver} at ${when(data.decided_at)}.${pushNote}`;
+      document.getElementById('decision-bar').replaceChildren(note);
 
-      // Re-render the audit trail from the server so the push events show up too.
+      // Redraw the audit trail from the server so the push events show up too.
       const ul = document.getElementById('audit-list');
       if (ul && Array.isArray(data.audit)) {
         ul.innerHTML = '';
         for (const e of data.audit) {
           const li = document.createElement('li');
-          const ts = document.createElement('span'); ts.className = 'ts'; ts.textContent = e.at;
+          const ts = document.createElement('span'); ts.className = 'ts'; ts.textContent = when(e.at);
           const ev = document.createElement('span'); ev.className = 'ev'; ev.textContent = e.event;
           const de = document.createElement('span');
           de.textContent = e.detail + (e.actor && e.actor !== 'system' ? ` · ${e.actor}` : '');
@@ -252,7 +142,7 @@
       if (approve) approve.disabled = false;
       if (reject) reject.disabled = false;
       const hint = document.getElementById('decide-hint');
-      if (hint) hint.textContent = 'Could not record the decision. Please try again.';
+      if (hint) hint.textContent = 'Could not record the decision. Try again.';
     }
   }
 </script>

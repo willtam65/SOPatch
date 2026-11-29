@@ -16,14 +16,14 @@ so nothing touches a real wiki.
 
 | Time | Screen | Action | What the viewer should notice |
 | --- | --- | --- | --- |
-| 0:00 | Dashboard | Hold on the monitoring card, which says it is watching Jira. | Nobody has to start it. |
+| 0:00 | Dashboard | Hold on the Watching Jira panel. | Nobody has to start it. |
 | 0:05 | Dashboard | Click Simulate a Jira release. | This stands in for a release shipping. |
-| 0:08 | Dashboard | Let the status change from detected to analyzing. | It runs without input. |
-| 0:15 | Results | The flagged SOPs and the Slack-style notification appear. | It found the SOPs the release affects and drafted edits. |
-| 0:22 | Results | Point at the summary row. | Each edit quotes text that exists in the SOP. |
-| 0:28 | Results | Click Open review #1 in the notification. | The notification links to a saved review. |
-| 0:32 | Review page | Scroll through the before and after for one or two SOPs. | Current wording on the left, suggested wording on the right. |
-| 0:42 | Review page | Hold on the line about grounding. | The check is code that ran after the model replied. |
+| 0:08 | Dashboard | Let the panel change to "Finding the SOPs it affects." | It runs without input. |
+| 0:15 | Results | The headline and the flagged SOPs appear. | It found the SOPs the release affects and drafted edits. |
+| 0:22 | Results | Point at one edit and the yellow note beside it. | Added text is underlined in green, and the note says why. |
+| 0:28 | Dashboard | Click Open review #1 under Watching Jira. | The reviewer gets a link to a saved review. |
+| 0:32 | Review page | Scroll through the edits for one or two SOPs. | The same edits, waiting for a person. |
+| 0:42 | Review page | Hold on the line about grounding below the edits. | The check is code that ran after the model replied. |
 | 0:48 | Review page | Click Approve edits. | The status changes to approved. |
 | 0:52 | Review queue | Click Review queue in the header. | The run shows as approved. |
 | 0:56 | Review page | Reopen it and hold on the audit trail. | Each step is recorded with who did it and when. |

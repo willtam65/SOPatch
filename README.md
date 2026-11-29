@@ -144,10 +144,10 @@ SOPATCH_DEMO=1 python3 app.py
 Then open `http://localhost:5001`, or leave the variable unset and visit
 `http://localhost:5001/?demo=1`.
 
-You can analyze the sample release note, see the flagged sections and the
-before/after diff, and reach the push step. The release note is fixed, Refine is
-disabled because it needs a live model, and the Confluence push shows a notice
-instead of sending anything. With credentials set and demo mode off, the app runs
+You can analyze the sample release note, see each flagged section marked up
+with the drafted edit, and reach the push step. The release note is fixed,
+Refine is disabled because it needs a live model, and the Confluence push shows
+a notice instead of sending anything. With credentials set and demo mode off, the app runs
 against your real Jira and Confluence.
 
 ## Jira trigger
@@ -171,9 +171,10 @@ Set `JIRA_WEBHOOK_SECRET` to require a matching `X-Webhook-Secret` header.
 ## Review queue
 
 Each run is saved, and the notification links to `/review/<id>`. That page shows
-the change that triggered the run, each flagged SOP with a before/after of every
-drafted edit, and Approve and Reject buttons. The decision is recorded with the
-reviewer's name and a timestamp.
+the change that triggered the run, each flagged SOP with every drafted edit
+marked up against the current wording (added words underlined, removed words
+struck through) and the reason beside it, and Approve and Reject buttons. The
+decision is recorded with the reviewer's name and a timestamp.
 
 ![The review queue, with each automated run and its status](docs/review-queue.png)
 
@@ -181,7 +182,7 @@ Approving pushes each flagged SOP to Confluence with version tracking. Pages are
 pushed and logged one at a time, so if one fails, the record still shows which
 SOPs were updated.
 
-![A review waiting for approval, with the before and after of each edit](docs/review-page.png)
+![A review waiting for approval, with each edit marked up and the reason beside it](docs/review-page.png)
 
 Every step goes into an append-only audit table, and `/reviews` lists every run
 and its status. It uses SQLite from the standard library, so there is nothing

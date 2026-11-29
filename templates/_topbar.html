@@ -1,0 +1,16 @@
+{# Shared header. Set `active` to 'dashboard' or 'reviews' before including. #}
+<header class="topbar">
+  <a href="/" class="wordmark" aria-label="SOPatch home"><i>SOP</i>atch</a>
+  <nav class="tabs">
+    <a href="/"{% if active == 'dashboard' %} class="on" aria-current="page"{% endif %}>Dashboard</a>
+    <a href="/reviews"{% if active == 'reviews' %} class="on" aria-current="page"{% endif %}>Review queue</a>
+  </nav>
+  <div class="topbar-right">
+    <a href="https://github.com/willtam65/SOPatch/tree/main/evals" target="_blank" rel="noopener">Evals</a>
+    <a href="https://github.com/willtam65/SOPatch" target="_blank" rel="noopener">GitHub</a>
+    <button class="link-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Switch light or dark theme">Dark</button>
+  </div>
+</header>
+{% if demo_mode %}
+<div class="demo-banner"><b>Demo</b>{{ demo_banner_text }}</div>
+{% endif %}

@@ -8,6 +8,7 @@ Main entry point. Serves the web UI and handles:
 """
 
 import os
+from datetime import datetime, timezone
 import anthropic
 import requests
 from flask import Flask, render_template, request, jsonify, url_for
@@ -28,6 +29,20 @@ from demo_data import (
 )
 
 app = Flask(__name__)
+# Every page shows the same demo banner.
+app.jinja_env.globals['demo_banner_text'] = DEMO_BANNER_TEXT
+
+
+@app.template_filter('when')
+def format_when(iso):
+    """Show a stored ISO timestamp as '2026-11-29 02:21 UTC'."""
+    try:
+        dt = datetime.fromisoformat(iso)
+    except (TypeError, ValueError):
+        return iso
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+    return dt.strftime('%Y-%m-%d %H:%M UTC')
 log = get_logger("sopatch.app")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -140,7 +155,6 @@ def index():
         'index.html',
         release_note=release_note_text,
         demo_mode=demo_mode,
-        demo_banner_text=DEMO_BANNER_TEXT,
         demo_refine_message=DEMO_REFINE_MESSAGE,
     )
 

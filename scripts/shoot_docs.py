@@ -21,6 +21,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from urllib.parse import urljoin
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -49,7 +50,12 @@ def _wait_for_server(base, timeout=30):
 
 
 def _seed(db_path):
-    """A queue that looks like a real one: one approved, one still waiting."""
+    """An older run that has already been approved, so the queue isn't empty.
+
+    The demo returns the chatbot-launch analysis for every run, so the seeded
+    change is about chat escalations too. The run that gets photographed is the
+    one the dashboard's Simulate button creates.
+    """
     sys.path.insert(0, str(REPO))
     os.environ["SOPATCH_DB"] = db_path
     from core.store import ReviewStore
@@ -57,24 +63,14 @@ def _seed(db_path):
 
     store = ReviewStore(db_path=db_path)
     approved = store.create_run(
-        "Jira release v3.1",
-        "Release v3.1\n\nAI Chat Assistant launch. Unresolved chat queries are escalated "
-        "to Zendesk tagged [chat-escalation]. The SLA clock for chat-escalated tickets "
-        "starts when the chatbot fails to resolve, not when the agent picks up.",
+        "Jira OPS-42",
+        "OPS-42: Chat escalations now tagged [chat-escalation]\n\n"
+        "Unresolved chatbot queries are escalated to Zendesk with the "
+        "[chat-escalation] tag. QA and reporting SOPs should cover these tickets.",
         DEMO_ANALYSIS,
     )
     store.record_event(approved, "notified", detail="log")
     store.set_decision(approved, "approved", actor="Will Tam")
-
-    pending = store.create_run(
-        "Jira OPS-42",
-        "OPS-42: Refund window changed to 14 days for chat-escalated tickets\n\n"
-        "Effective immediately, the refund window for tickets tagged [chat-escalation] "
-        "extends from 7 to 14 days. Update any SOP that quotes the 7-day window.",
-        DEMO_ANALYSIS,
-    )
-    store.record_event(pending, "notified", detail="log")
-    return pending
 
 
 def main():
@@ -82,7 +78,7 @@ def main():
 
     tmp = tempfile.mkdtemp(prefix="sopatch-shots-")
     db_path = os.path.join(tmp, "shots.db")
-    pending_id = _seed(db_path)
+    _seed(db_path)
 
     port = _free_port()
     base = f"http://127.0.0.1:{port}"
@@ -97,7 +93,9 @@ def main():
 
         with sync_playwright() as p:
             browser = p.chromium.launch()
-            page = browser.new_page(viewport=VIEWPORT, device_scale_factor=SCALE)
+            # UTC, so the dashboard's clock matches the UTC times on the review pages.
+            page = browser.new_page(viewport=VIEWPORT, device_scale_factor=SCALE,
+                                    timezone_id="UTC")
             # Pin the light theme: it reads better in a README than dark.
             page.add_init_script(
                 "try { localStorage.setItem('sopatch-theme','light'); } catch (e) {}")
@@ -106,17 +104,18 @@ def main():
             #    the SOPs are flagged, and the reviewer has a real link to open.
             page.goto(base, wait_until="networkidle")
             page.click("#btn-simulate")
-            page.wait_for_selector(".slack-review-btn", timeout=30_000)
+            page.wait_for_selector(".review-link", timeout=30_000)
             page.wait_for_timeout(400)
             page.screenshot(path=str(DOCS / "demo.png"))
+            review_url = page.get_attribute(".review-link", "href")
 
             # 2. The queue, with a decided run and a waiting one.
             page.goto(f"{base}/reviews", wait_until="networkidle")
             page.wait_for_timeout(300)
             page.screenshot(path=str(DOCS / "review-queue.png"))
 
-            # 3. One review still awaiting a human, showing the before/after.
-            page.goto(f"{base}/review/{pending_id}", wait_until="networkidle")
+            # 3. The review that release created, still waiting for a person.
+            page.goto(urljoin(base, review_url), wait_until="networkidle")
             page.wait_for_timeout(300)
             page.screenshot(path=str(DOCS / "review-page.png"))
 

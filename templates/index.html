@@ -1,179 +1,118 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>SOPatch: AI-Powered SOP Update Detection</title>
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.3.0/dist/tabler-icons.min.css"/>
-  <link rel="stylesheet" href="/static/style.css"/>
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('sopatch-theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    })();
-  </script>
+{% include '_head.html' %}
+  <title>SOPatch</title>
 </head>
-<body>
+<body class="app">
 
-<!-- Top bar -->
-<div class="header">
-  <a href="/" class="brand-lockup brand-link" title="SOPatch home" aria-label="SOPatch home">
-    <div class="brand-mark"><i class="ti ti-file-diff" aria-hidden="true"></i></div>
-    <span class="brand-name">SOPatch</span>
-  </a>
-  <span class="header-divider"></span>
-  <nav class="nav-tabs">
-    <a href="/" class="nav-tab active"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</a>
-    <a href="/reviews" class="nav-tab"><i class="ti ti-inbox" aria-hidden="true"></i>Review queue</a>
-  </nav>
-  <div class="header-right">
-    <span class="conn-status"><span class="conn-dot"></span>Confluence connected</span>
-    <nav class="header-nav">
-      <a href="https://github.com/willtam65/SOPatch/tree/main/evals" target="_blank" rel="noopener">Evals</a>
-      <a href="https://github.com/willtam65/SOPatch" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-    <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme"><i class="ti ti-moon" aria-hidden="true"></i></button>
-    <span class="avatar">WT</span>
-  </div>
-</div>
+{% set active = 'dashboard' %}
+{% include '_topbar.html' %}
 
-{% if demo_mode %}
-<!-- Demo Mode banner -->
-<div class="demo-banner">{{ demo_banner_text }}</div>
-{% endif %}
+<div class="workspace">
 
-<!-- Main -->
-<div class="main">
-
-  <!-- Left Panel: Input -->
-  <div class="left-panel">
+  <aside class="side">
     {% if demo_mode %}
-    <div class="card automation-card">
-      <div class="auto-head">
-        <i class="ti ti-radar-2" aria-hidden="true"></i>
-        <span>Automated monitoring</span>
-        <span class="auto-live" id="auto-live"><span class="pulse-dot"></span>Watching</span>
+    <section class="side-block">
+      <h2 class="label">Watching Jira</h2>
+      <div class="auto-status" id="auto-status">
+        <p>SOPatch runs when a release ships in Jira. Here you can fire one yourself.</p>
       </div>
-      <div class="auto-sources">
-        <span class="source-chip"><i class="ti ti-ticket" aria-hidden="true"></i>Jira<span class="src-dot"></span></span>
-        <span class="source-chip"><i class="ti ti-book-2" aria-hidden="true"></i>Confluence<span class="src-dot"></span></span>
-      </div>
-      <div class="auto-status" id="auto-status">Watching Jira for new releases. In the live app SOPatch runs on its own the moment a release ships. Click to simulate one.</div>
-      <button class="btn-analyze" id="btn-simulate" onclick="simulateJiraRelease()">
-        <i class="ti ti-player-play" style="font-size:16px" aria-hidden="true"></i><span>Simulate a Jira release</span>
-      </button>
-    </div>
-    <div class="or-divider"><span>or run a note manually</span></div>
+      <button class="btn solid" id="btn-simulate" onclick="simulateJiraRelease()"><span>Simulate a Jira release</span></button>
+    </section>
     {% endif %}
 
-    <div class="card input-card">
-      <div class="panel-label">Release note or policy change</div>
+    <section class="side-block">
+      <h2 class="label">{% if demo_mode %}Or paste a note{% else %}Release note or policy change{% endif %}</h2>
       <textarea
         id="release-note"
-        class="release-note-textarea"
-        placeholder="Paste your release note, policy update, or internal change memo here..."
+        class="note-input"
+        aria-label="Release note"
+        placeholder="Paste a release note, policy update or change memo."
         {% if demo_mode %}readonly{% endif %}
       >{{ release_note }}</textarea>
       {% if demo_mode %}
-      <div class="input-hint">Demo uses a fixed sample release note.</div>
+      <div class="hint">The demo uses this fixed sample note.</div>
       {% else %}
-      <div class="input-hint">
-        No specific format required. SOPatch reads the content and automatically identifies which SOPs need updating.
-      </div>
+      <div class="hint">Any format works. SOPatch reads it and finds the SOPs it affects.</div>
       {% endif %}
 
-      <button class="btn-analyze" id="btn-analyze" onclick="runAnalysis()">
-        <i class="ti ti-scan" style="font-size:16px" aria-hidden="true"></i><span>Analyze SOPs</span>
-      </button>
+      <button class="btn {{ '' if demo_mode else 'solid' }}" id="btn-analyze" onclick="runAnalysis()">Analyze SOPs</button>
 
       <div class="loading" id="loading">
-        <div class="spinner"></div>
-        <span id="loading-text">Finding affected SOPs and analyzing changes...</span>
+        <span class="spinner"></span>
+        <span id="loading-text">Finding the affected SOPs and drafting edits.</span>
       </div>
 
-      <div class="error-bar" id="error-bar"></div>
-    </div>
+      <div class="error-bar" id="error-bar" role="alert"></div>
+    </section>
 
-    <div class="footer">
+    <div class="side-foot">
       SOPatch v0.2 &middot; Built by Will Tam &middot;
-      <a href="https://github.com/willtam65/SOPatch" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/willtam65/SOPatch" target="_blank" rel="noopener">Source</a>
     </div>
-  </div>
+  </aside>
 
-  <!-- Right Panel: Results -->
-  <div class="right-panel">
-    <div class="auto-run-banner" id="auto-run-banner"></div>
-    <div class="impact-card" id="impact-card"></div>
-    <div class="summary-bar" id="summary-bar"></div>
-    <div id="results-container">
-      <div class="empty-state">
-        <div class="empty-state-icon"><i class="ti ti-clipboard-search" aria-hidden="true"></i></div>
-        <div class="empty-state-title">No analysis yet</div>
-        <div class="empty-state-text">Paste a release note and run the analysis. SOPatch flags the affected SOP sections and drafts grounded rewrites.</div>
+  <main class="doc">
+    <div class="doc-inner">
+      <div id="doc-head"></div>
+      <div id="results-container">
+        <div class="empty-doc">
+          <h1>No release checked yet</h1>
+          <p>When a release ships, the SOPs it makes out of date show up here with the edits drafted and marked up.
+          {% if demo_mode %}Simulate a Jira release to see one.{% else %}Paste a release note to start.{% endif %}</p>
+        </div>
       </div>
     </div>
-  </div>
+  </main>
 
 </div>
 
 <script>
-  // Demo Mode flag, injected by the server. When true, all API calls carry
-  // {demo:true} so the backend uses bundled sample data and makes no network calls.
+  // Set by the server. When true, every API call carries {demo: true} so the
+  // backend answers from bundled sample data and makes no network calls.
   const DEMO_MODE = {{ 'true' if demo_mode else 'false' }};
 
-  // Store analysis results globally so push buttons can access them by index
+  // The last results, so the push buttons can find their SOP by index.
   let analysisResults = [];
   let currentReleaseNote = '';
   let autoTriggered = false;
-  // Set after a simulated Jira release persists a review run, so the auto-run
-  // banner and status can link straight to the real review page.
+  // Set after a simulated Jira release saves a review, so the page can link to it.
   let lastReviewUrl = '';
   let lastRunId = null;
+  let lastRunAt = '';
 
-  // ── Theme toggle (overrides the system preference, remembered in localStorage) ──
-  function syncThemeIcon() {
-    const icon = document.querySelector('#theme-toggle i');
-    if (icon) icon.className = document.documentElement.dataset.theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
-  }
-  function toggleTheme() {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('sopatch-theme', next); } catch (e) {}
-    syncThemeIcon();
-  }
-  syncThemeIcon();
-
-  // ── Automated monitoring demo: SOPatch watches Jira and runs on its own ──
   function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+  function clockTime() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
 
+  function reviewLink() {
+    if (!lastReviewUrl) return '';
+    return `<a class="review-link" href="${escapeHtml(lastReviewUrl)}">Open review${lastRunId ? ' #' + lastRunId : ''}</a>`;
+  }
+
+  // ── Watching Jira: the simulate button stands in for a release shipping ──
   function setAutoStatus(stage) {
     const status = document.getElementById('auto-status');
-    const live = document.getElementById('auto-live');
     const btn = document.getElementById('btn-simulate');
     if (!status) return;
     if (stage === 'detected') {
-      status.innerHTML = '<i class="ti ti-ticket" aria-hidden="true"></i> New release detected in Jira: <strong>Stealth Company v3.1</strong>';
-      if (live) live.innerHTML = '<span class="pulse-dot"></span>Triggered';
+      status.innerHTML = '<p><b>Release v3.1</b> was just released in Jira.</p>';
     } else if (stage === 'analyzing') {
-      status.innerHTML = '<span class="spinner" style="width:13px;height:13px;display:inline-block;vertical-align:-2px"></span> SOPatch is analyzing the release automatically';
+      status.innerHTML = '<p><b>Release v3.1</b> was just released in Jira.</p>' +
+        '<p><span class="spinner" style="vertical-align:-1px"></span> Finding the SOPs it affects.</p>';
     } else if (stage === 'notified') {
-      const link = lastReviewUrl
-        ? ` <a href="${lastReviewUrl}" class="auto-review-link">Open review${lastRunId ? ' #' + lastRunId : ''} <i class="ti ti-arrow-right" style="font-size:13px" aria-hidden="true"></i></a>`
-        : '';
-      status.innerHTML = '<i class="ti ti-circle-check" style="color:var(--success)" aria-hidden="true"></i> Analyzed and grounded. Reviewer notified in <strong>#cx-ops</strong>.' + link;
-      if (live) live.innerHTML = '<span class="src-dot"></span>Done';
+      status.innerHTML = `<p><b>Release v3.1</b> was released at ${lastRunAt}.</p>` +
+        '<p>Analyzed, and the reviewer was notified in #cx-ops.</p>' +
+        (lastReviewUrl ? `<p style="margin-top:10px">${reviewLink()}</p>` : '');
       if (btn) { btn.disabled = false; btn.querySelector('span').textContent = 'Simulate again'; }
     }
   }
 
-  // The exact shape a Jira "version released" webhook posts. Firing the real
-  // /webhook/jira endpoint (not a fake) is what makes the simulate button
-  // create a genuine, persisted review the reviewer can open and approve.
+  // The shape of a Jira "version released" webhook. The button posts it to the
+  // real /webhook/jira endpoint, so it creates a saved review you can approve.
   const SAMPLE_JIRA_EVENT = {
     webhookEvent: 'jira:version_released',
     version: {
@@ -194,8 +133,6 @@
     setLoading(true);
     showSkeleton();
     try {
-      // The same call Jira makes. In demo mode the server returns the bundled
-      // analysis and persists a review run, so the loop is real end to end.
       const response = await fetch('/webhook/jira', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -207,28 +144,27 @@
       }
       lastReviewUrl = data.review_url || '';
       lastRunId = data.run_id || null;
+      lastRunAt = clockTime();
       autoTriggered = true;
       analysisResults = data.result.results;
       renderResults(data.result);
       setAutoStatus('notified');
     } catch (err) {
       console.error('SOPatch simulate error:', err);
-      showError('Something went wrong simulating the release: ' + (err.message || err));
+      showError('Simulating the release failed: ' + (err.message || err));
       clearResults();
       if (btn) btn.disabled = false;
-      const live = document.getElementById('auto-live');
-      if (live) live.innerHTML = '<span class="pulse-dot"></span>Watching';
     } finally {
       setLoading(false);
     }
   }
 
-  async function runAnalysis(isAuto = false) {
-    autoTriggered = isAuto;
+  async function runAnalysis() {
+    autoTriggered = false;
     const releaseNote = document.getElementById('release-note').value.trim();
     currentReleaseNote = releaseNote;
     if (!releaseNote) {
-      showError('Please paste a release note before analyzing.');
+      showError('Paste a release note first.');
       return;
     }
 
@@ -242,18 +178,15 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ release_note: releaseNote, demo: DEMO_MODE })
       });
-
       const data = await response.json();
-
       if (data.error) {
         showError(data.error);
         clearResults();
         return;
       }
-
+      lastRunAt = clockTime();
       analysisResults = data.results;
       renderResults(data);
-
     } catch (err) {
       console.error('SOPatch error:', err);
       showError('Something went wrong: ' + (err.message || err));
@@ -263,163 +196,82 @@
     }
   }
 
-  // The "review time saved" metric was removed: it read as marketing ROI, not
-  // an operational signal a real product shows on its working view.
-
-  // Render the Impact Summary Card above the flagged-SOPs bar.
-  // Computes entirely from the /analyze payload -- no backend call.
-  function renderImpactCard(data) {
-    const card = document.getElementById('impact-card');
-
-    if (!data.affected_count) {
-      card.style.display = 'none';
-      card.innerHTML = '';
-      return;
-    }
-
-    const sectionsFlagged = (data.results || []).reduce(
-      (sum, r) => sum + parseAnalysisBlocks(r.analysis || '').length, 0
-    );
-    const metrics = [
-      { value: data.affected_count, label: 'SOPs affected' },
-      { value: sectionsFlagged, label: 'Sections flagged' },
-      { value: '100%', label: 'Grounded' }
-    ];
-
-    card.style.display = 'block';
-    card.innerHTML = `
-      <div class="impact-eyebrow">This release</div>
-      <div class="impact-metrics">
-        ${metrics.map(m => `
-          <div class="impact-metric">
-            <div class="impact-value">${escapeHtml(String(m.value))}</div>
-            <div class="impact-label">${escapeHtml(m.label)}</div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-
+  // ── Results, laid out as one document ──
   function renderResults(data) {
-    const summaryBar = document.getElementById('summary-bar');
+    const head = document.getElementById('doc-head');
     const container = document.getElementById('results-container');
+    const results = data.results || [];
+    const affected = data.affected_count || 0;
+    const unaffected = data.unaffected_sops || [];
+    const sections = results.reduce((s, r) => s + parseAnalysisBlocks(r.analysis || '').length, 0);
+    const subject = autoTriggered ? 'Release v3.1' : 'This change';
 
-    const autoBanner = document.getElementById('auto-run-banner');
-    if (autoBanner) {
-      if (autoTriggered) {
-        const sectionsCount = (data.results || []).reduce((s, r) => s + parseAnalysisBlocks(r.analysis || '').length, 0);
-        autoBanner.style.display = 'block';
-        autoBanner.innerHTML = `
-          <div class="auto-run-line"><i class="ti ti-bolt" aria-hidden="true"></i> Auto-triggered by a Jira release &middot; <strong>Stealth Company v3.1</strong></div>
-          <div class="slack-card">
-            <div class="slack-head"><span class="slack-hash">#</span>cx-ops</div>
-            <div class="slack-msg">
-              <div class="slack-bot"><i class="ti ti-file-diff" aria-hidden="true"></i></div>
-              <div>
-                <div class="slack-name">SOPatch <span class="slack-app">APP</span> <span class="slack-time">just now</span></div>
-                <div class="slack-text">Release <strong>v3.1</strong> made <strong>${data.affected_count} SOP${data.affected_count !== 1 ? 's' : ''}</strong> stale (${sectionsCount} section${sectionsCount !== 1 ? 's' : ''}). Every edit is grounded in the source. Ready for review.</div>
-                ${lastReviewUrl ? `<a class="slack-review-btn" href="${lastReviewUrl}"><i class="ti ti-inbox" aria-hidden="true"></i>Open review${lastRunId ? ' #' + lastRunId : ''}</a>` : ''}
-              </div>
-            </div>
-          </div>`;
-      } else {
-        autoBanner.style.display = 'none';
-        autoBanner.innerHTML = '';
-      }
-    }
+    const byline = [
+      autoTriggered ? `Picked up from Jira at ${lastRunAt}` : `Checked at ${lastRunAt}`,
+      unaffected.length ? `${unaffected.map(escapeHtml).join(', ')} checked and left as is` : '',
+      lastReviewUrl && autoTriggered ? reviewLink() : ''
+    ].filter(Boolean).join(' &middot; ');
 
-    // Impact summary card (only when there are flagged SOPs)
-    renderImpactCard(data);
-
-    // Summary bar with select-all + bulk push
-    summaryBar.style.display = 'block';
-    const unaffectedNames = data.unaffected_sops || [];
-    summaryBar.innerHTML = `
-      <div class="summary-row">
-        <label class="select-all-label">
-          <input type="checkbox" id="select-all" onchange="toggleSelectAll(this)"/>
-          <span><strong>${data.affected_count} SOP${data.affected_count !== 1 ? 's' : ''} flagged</strong> for review</span>
-        </label>
-        <div class="summary-actions">
-          ${unaffectedNames.length > 0 ? `
-            <span class="summary-unaffected">
-              ${unaffectedNames.length} unaffected: ${unaffectedNames.map(n => `<span class="unaffected-name">${escapeHtml(n)}</span>`).join('')}
-            </span>` : ''}
-          <button class="btn-bulk-push" id="btn-bulk-push" onclick="bulkPush()" disabled>
-            Push Selected to Confluence
-          </button>
-        </div>
-      </div>
-    `;
-
-    if (data.affected_count === 0) {
-      container.innerHTML = `<div class="card" style="color:#888;text-align:center;padding:40px;">No SOPs were affected by this release note.</div>`;
+    if (affected === 0) {
+      head.innerHTML = `<h1>${subject} doesn't change any SOPs</h1><div class="byline">${byline}</div>`;
+      container.innerHTML = '';
       return;
     }
 
-    // Render each affected SOP
-    try {
-    container.innerHTML = data.results.map((r, i) => {
-      const sc = parseAnalysisBlocks(r.analysis || '').length;
-      const tagsHtml = (r.matching_tags && r.matching_tags.length > 0)
-        ? r.matching_tags.map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')
-        : '<span class="tag tag-ai">AI matched</span>';
-      return `
-      <div class="sop-card" id="sop-card-${i}">
-        <div class="sop-card-header">
-          <label class="sop-checkbox-label">
-            <input type="checkbox" class="sop-checkbox" id="checkbox-${i}" onchange="updateBulkButton()"/>
-          </label>
-          <i class="ti ti-file-text sop-card-icon" aria-hidden="true"></i>
-          <div style="flex:1;">
-            <div class="sop-card-title">${escapeHtml(r.title)}</div>
-            <div class="sop-card-sub">${sc} ${sc === 1 ? 'section' : 'sections'} flagged</div>
-          </div>
-          <span class="grounded-badge"><i class="ti ti-shield-check" style="font-size:13px" aria-hidden="true"></i>Grounded</span>
-        </div>
-        <div class="sop-card-body">
-          <div class="sop-tags" style="margin-bottom:14px;">${tagsHtml}</div>
-          ${renderAnalysis(r.analysis, i, r.title)}
-          <div class="full-sop-content" id="full-sop-${i}">
-            <pre class="sop-pre">${escapeHtml(r.sop_content)}</pre>
-          </div>
-        </div>
-        <div class="card-footer">
-          <div class="full-sop-toggle" onclick="toggleSOP(${i})">
-            <i class="ti ti-arrows-diff" style="font-size:14px" aria-hidden="true"></i>
-            <span id="sop-toggle-label-${i}">Preview diff</span>
-            <span class="toggle-arrow" id="sop-toggle-arrow-${i}">▸</span>
-          </div>
-          <div class="card-footer-right">
-            <div id="confluence-result-${i}"></div>
-            <button class="btn-push" id="btn-push-${i}" onclick="pushToConfluence(${i})">
-              <i class="ti ti-cloud-upload" style="font-size:15px" aria-hidden="true"></i><span>Push to Confluence</span>
-            </button>
-          </div>
-        </div>
+    head.innerHTML = `
+      <h1>${subject} makes ${plural(affected, 'SOP')} out of date</h1>
+      <div class="byline">${byline}</div>
+      <div class="stats">
+        <span><b>${affected}</b>${affected === 1 ? 'SOP' : 'SOPs'}</span>
+        <span><b>${sections}</b>${sections === 1 ? 'section' : 'sections'}</span>
+        <span><b>${unaffected.length}</b>not affected</span>
+        <span class="stats-actions">
+          <label class="select-all"><input type="checkbox" id="select-all" onchange="toggleSelectAll(this)"/>Select all</label>
+          <button class="btn" id="btn-bulk-push" onclick="bulkPush()" disabled>Push selected to Confluence</button>
+        </span>
       </div>`;
-    }).join('');
+
+    try {
+      container.innerHTML = results.map((r, i) => {
+        const sc = parseAnalysisBlocks(r.analysis || '').length;
+        const labels = (r.matching_tags && r.matching_tags.length)
+          ? r.matching_tags.map(escapeHtml).join(' &middot; ')
+          : 'matched on content';
+        return `
+        <section class="sop" id="sop-card-${i}">
+          <div class="sop-head">
+            <input type="checkbox" class="sop-checkbox" id="checkbox-${i}" onchange="updateBulkButton()" aria-label="Select ${escapeHtml(r.title)}"/>
+            <h2>${escapeHtml(r.title)}</h2>
+            <span class="sop-count">${plural(sc, 'section')}</span>
+          </div>
+          <div class="labels">${labels}</div>
+          ${renderAnalysis(r.analysis, i, r.title)}
+          <div class="full-sop-content" id="full-sop-${i}"></div>
+          <div class="sop-foot">
+            <button class="link-btn" onclick="toggleSOP(${i})" id="sop-toggle-label-${i}">Show the whole SOP with these edits</button>
+            <div class="push-area">
+              <span id="confluence-result-${i}"></span>
+              <button class="btn" id="btn-push-${i}" onclick="pushToConfluence(${i})"><span>Push to Confluence</span></button>
+            </div>
+          </div>
+        </section>`;
+      }).join('');
     } catch (renderErr) {
       console.error('Render error:', renderErr);
-      container.innerHTML = `<div class="card" style="color:#dc2626;padding:20px;">Render error: ${escapeHtml(renderErr.message)}</div>`;
+      container.innerHTML = `<p class="error-bar" style="display:block">Could not show the results: ${escapeHtml(renderErr.message)}</p>`;
     }
   }
 
   function toggleSelectAll(checkbox) {
-    document.querySelectorAll('.sop-checkbox').forEach(cb => {
-      cb.checked = checkbox.checked;
-    });
+    document.querySelectorAll('.sop-checkbox').forEach(cb => { cb.checked = checkbox.checked; });
     updateBulkButton();
   }
 
   function updateBulkButton() {
-    const allCheckboxes = document.querySelectorAll('.sop-checkbox');
-    const checkedBoxes = document.querySelectorAll('.sop-checkbox:checked');
-    const checked = checkedBoxes.length;
-    const total = allCheckboxes.length;
+    const all = document.querySelectorAll('.sop-checkbox');
+    const checked = document.querySelectorAll('.sop-checkbox:checked').length;
 
-    // Update card highlight
-    allCheckboxes.forEach(cb => {
+    all.forEach(cb => {
       const card = document.getElementById(`sop-card-${cb.id.replace('checkbox-', '')}`);
       if (card) card.classList.toggle('checked', cb.checked);
     });
@@ -428,45 +280,40 @@
     const selectAll = document.getElementById('select-all');
     if (bulkBtn) {
       bulkBtn.disabled = checked === 0;
-      bulkBtn.textContent = checked > 0
-        ? `Push ${checked} Selected to Confluence`
-        : 'Push Selected to Confluence';
+      bulkBtn.classList.toggle('solid', checked > 0);
+      bulkBtn.textContent = checked > 0 ? `Push ${checked} to Confluence` : 'Push selected to Confluence';
     }
     if (selectAll) {
-      selectAll.indeterminate = checked > 0 && checked < total;
-      selectAll.checked = checked === total && total > 0;
+      selectAll.indeterminate = checked > 0 && checked < all.length;
+      selectAll.checked = checked === all.length && all.length > 0;
     }
   }
 
   async function bulkPush() {
-    const checkboxes = document.querySelectorAll('.sop-checkbox:checked');
-    const indices = Array.from(checkboxes).map(cb => parseInt(cb.id.replace('checkbox-', '')));
-
+    const indices = Array.from(document.querySelectorAll('.sop-checkbox:checked'))
+      .map(cb => parseInt(cb.id.replace('checkbox-', '')));
     const bulkBtn = document.getElementById('btn-bulk-push');
     bulkBtn.disabled = true;
-    bulkBtn.textContent = `Pushing 0 / ${indices.length}...`;
+    bulkBtn.textContent = `Pushing 0 of ${indices.length}`;
 
     let done = 0;
     for (const index of indices) {
       await pushToConfluence(index);
       done++;
-      bulkBtn.textContent = `Pushing ${done} / ${indices.length}...`;
+      bulkBtn.textContent = `Pushing ${done} of ${indices.length}`;
     }
-
     bulkBtn.textContent = `Pushed ${done} to Confluence`;
-    bulkBtn.classList.add('success');
+    bulkBtn.classList.remove('solid');
+    bulkBtn.classList.add('done');
   }
 
-  // Rebuild analysis text from DOM (reflects any edits the user made)
+  // Rebuild the analysis text from the page, so edits made here are what gets pushed.
   function getEditedAnalysis(sopIndex) {
     const cards = document.querySelectorAll(`.section-card[data-sop="${sopIndex}"]`);
     if (cards.length === 0) return analysisResults[sopIndex].analysis;
-
     let text = '';
     cards.forEach(card => {
-      const rewriteBody = card.querySelector('.rewrite-body');
-      const editedRewrite = rewriteBody ? rewriteBody.innerText.trim() : card.dataset.cur;
-      text += `---\nSECTION: ${card.dataset.name}\nCURRENT WORDING: ${card.dataset.cur}\nWHY OUTDATED: ${card.dataset.why}\nSUGGESTED REWRITE: ${editedRewrite}\n---\n`;
+      text += `---\nSECTION: ${card.dataset.name}\nCURRENT WORDING: ${card.dataset.cur}\nWHY OUTDATED: ${card.dataset.why}\nSUGGESTED REWRITE: ${card.dataset.rew}\n---\n`;
     });
     return text;
   }
@@ -474,12 +321,10 @@
   async function pushToConfluence(index) {
     const r = analysisResults[index];
     const btn = document.getElementById(`btn-push-${index}`);
-    const resultDiv = document.getElementById(`confluence-result-${index}`);
+    const resultEl = document.getElementById(`confluence-result-${index}`);
 
     btn.disabled = true;
-    btn.querySelector('span').textContent = 'Pushing to Confluence...';
-
-    const editedAnalysis = getEditedAnalysis(index);
+    btn.querySelector('span').textContent = 'Pushing';
 
     try {
       const response = await fetch('/push', {
@@ -487,158 +332,99 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           page_id: r.page_id,
-          analysis: editedAnalysis,
+          analysis: getEditedAnalysis(index),
           title: r.title,
           demo: DEMO_MODE
         })
       });
-
       const data = await response.json();
 
       if (data.error) {
         btn.disabled = false;
         btn.querySelector('span').textContent = 'Push to Confluence';
-        resultDiv.innerHTML = `<div style="color:#c62828;font-size:12px;margin-top:8px;">Error: ${escapeHtml(data.error)}</div>`;
+        resultEl.className = 'push-result err';
+        resultEl.textContent = 'Error: ' + data.error;
         return;
       }
 
-      btn.classList.add('success');
-      const pushIcon = btn.querySelector('i');
-      if (pushIcon) pushIcon.className = 'ti ti-circle-check';
-
-      // Show audit-style attribution. In the live app the name is the signed-in
-      // user; in this demo it's the workspace persona shown in the top bar.
-      if (data.demo) {
-        btn.querySelector('span').textContent = 'Pushed';
-        resultDiv.innerHTML = `<div class="push-success"><i class="ti ti-user-check" aria-hidden="true"></i>Pushed by Will Tam &middot; demo workspace</div>`;
-        return;
-      }
-
+      btn.classList.add('done');
       btn.querySelector('span').textContent = 'Pushed';
-      resultDiv.innerHTML = `<div class="push-success"><i class="ti ti-user-check" aria-hidden="true"></i>Pushed by Will Tam &middot; v${data.new_version}</div>
-        <a class="confluence-link" href="${escapeHtml(data.url)}" target="_blank">View in Confluence</a>`;
-
+      resultEl.className = 'push-result';
+      if (data.demo) {
+        // In the live app this is the signed-in reviewer.
+        resultEl.textContent = 'Pushed by Will Tam. Demo, so nothing was sent.';
+        return;
+      }
+      resultEl.innerHTML = `Pushed by Will Tam as version ${escapeHtml(String(data.new_version))}. ` +
+        `<a href="${escapeHtml(data.url)}" target="_blank" rel="noopener">View in Confluence</a>`;
     } catch (err) {
       btn.disabled = false;
       btn.querySelector('span').textContent = 'Push to Confluence';
-      resultDiv.innerHTML = `<div style="color:#c62828;font-size:12px;margin-top:8px;">Connection error. Please try again.</div>`;
+      resultEl.className = 'push-result err';
+      resultEl.textContent = 'Connection error. Try again.';
     }
   }
 
   function toggleSOP(index) {
     const content = document.getElementById(`full-sop-${index}`);
     const label = document.getElementById(`sop-toggle-label-${index}`);
-    const arrow = document.getElementById(`sop-toggle-arrow-${index}`);
     const open = content.classList.toggle('open');
-    label.textContent = open ? 'Hide full SOP' : 'Preview full SOP';
-    arrow.textContent = open ? '▾' : '▸';
-
-    // Build diff preview on first open
+    label.textContent = open ? 'Hide the whole SOP' : 'Show the whole SOP with these edits';
     if (open && !content.dataset.diffBuilt) {
-      const r = analysisResults[index];
-      content.innerHTML = buildSOPPreview(r.sop_content, getSectionsFromDOM(index));
+      content.innerHTML = buildSOPPreview(analysisResults[index].sop_content, getSectionsFromDOM(index));
       content.dataset.diffBuilt = '1';
     }
   }
 
-  // Extract section data from the rendered DOM (so edits are reflected in diff)
   function getSectionsFromDOM(sopIndex) {
-    const sections = [];
-    document.querySelectorAll(`.section-card[data-sop="${sopIndex}"]`).forEach(card => {
-      sections.push({
-        name: card.dataset.name,
-        current: card.dataset.cur,
-        rewrite: card.querySelector('.rewrite-body').innerText.trim()
-      });
-    });
-    return sections;
+    return Array.from(document.querySelectorAll(`.section-card[data-sop="${sopIndex}"]`)).map(card => ({
+      name: card.dataset.name,
+      current: card.dataset.cur,
+      rewrite: card.dataset.rew
+    }));
   }
 
-  // Strip surrounding smart/straight quotes and normalize whitespace for matching
+  // Strip surrounding quotes and collapse whitespace before matching.
   function normalizeForMatch(str) {
     return str
-      .replace(/^[\u201c\u201d\u2018\u2019"']+|[\u201c\u201d\u2018\u2019"']+$/g, '')
+      .replace(/^[“”‘’"']+|[“”‘’"']+$/g, '')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
-  // Build the diff preview: find current wording in SOP text, mark del + ins
+  // The whole SOP, with each replaced passage struck out and its rewrite after it.
   function buildSOPPreview(sopContent, sections) {
-    // Work on normalized plain text for matching, then escape for display
     const normalizedContent = sopContent.replace(/\s+/g, ' ');
-
     let escaped = escapeHtml(sopContent);
 
     for (const sec of sections) {
       if (!sec.current) continue;
-
-      const normalized = normalizeForMatch(sec.current);
-      const rewEscaped = escapeHtml(sec.rewrite);
-
-      // Try full match first
-      let matchStr = normalized;
+      let matchStr = normalizeForMatch(sec.current);
       let found = normalizedContent.includes(matchStr);
-
-      // Fallback: try first sentence
       if (!found) {
-        const firstSentence = normalized.split(/[.!?]/)[0].trim();
+        const firstSentence = matchStr.split(/[.!?]/)[0].trim();
         if (firstSentence.length > 10) {
           matchStr = firstSentence;
           found = normalizedContent.includes(matchStr);
         }
       }
-
       if (found) {
         const curEscaped = escapeHtml(matchStr);
         if (escaped.includes(curEscaped)) {
-          escaped = escaped.replace(
-            curEscaped,
-            `<del class="diff-del">${curEscaped}</del><ins class="diff-ins">${rewEscaped}</ins>`
-          );
+          escaped = escaped.replace(curEscaped, `<del>${curEscaped}</del> <ins>${escapeHtml(sec.rewrite)}</ins>`);
         }
       }
     }
-
-    return `<pre class="sop-pre diff-pre">${escaped}</pre>`;
+    return `<pre class="sop-pre">${escaped}</pre>`;
   }
 
-  function formatInline(text) {
-    if (!text) return '';
-    text = escapeHtml(text);
-    text = text.replace(/ -- /g, ' - ');                                              // -- to -
-    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');                    // **bold**
-    text = text.replace(/#([a-z][a-z0-9\-]+)/g,
-      '<span class="slack-ch">#$1</span>');                                           // #slack-channel
-    text = text.replace(/\[([^\]]+)\]/g,
-      '<span class="inline-tag">[$1]</span>');                                        // [tag-label]
-    text = text.replace(/\b(\d+(?:\.\d+)?%)/g, '<strong>$1</strong>');              // percentages
-    return text;
+  function sectionTitle(name) {
+    return escapeHtml(name || '').replace(/ -- /g, ': ');
   }
 
   function formatText(rawText) {
     if (!rawText) return '';
-    const lines = rawText.split('\n');
-    let html = '';
-    let inList = false;
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-        if (!inList) { html += '<ul class="field-list">'; inList = true; }
-        html += `<li>${formatInline(trimmed.slice(2))}</li>`;
-      } else {
-        if (inList) { html += '</ul>'; inList = false; }
-        if (trimmed === '') {
-          html += '<br>';
-        } else {
-          html += formatInline(line) + '<br>';
-        }
-      }
-    }
-    if (inList) html += '</ul>';
-    // clean up trailing/excess breaks
-    html = html.replace(/(<br\s*\/?>){2,}/g, '<br>').replace(/<br\s*\/?>$/, '');
-    return html;
+    return escapeHtml(rawText).replace(/ -- /g, ', ').replace(/\n+/g, '<br>');
   }
 
   function parseAnalysisBlocks(analysisText) {
@@ -647,10 +433,9 @@
     for (const part of parts) {
       if (!part.startsWith('SECTION:')) continue;
       const section = {};
-      const lines = part.split('\n');
       let currentKey = null;
       let buffer = [];
-      for (const line of lines) {
+      for (const line of part.split('\n')) {
         if (line.startsWith('SECTION:')) {
           currentKey = 'section'; buffer = [line.replace('SECTION:', '').trim()];
         } else if (line.startsWith('CURRENT WORDING:')) {
@@ -672,97 +457,112 @@
     return blocks;
   }
 
-  function renderAnalysis(analysisText, sopIndex, sopTitle) {
-    const sectionBlocks = parseAnalysisBlocks(analysisText);
+  // Escape for attribute values (double-quote safe).
+  function escapeAttr(str) {
+    if (typeof str !== 'string') return '';
+    return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/\n/g, '&#10;');
+  }
 
-    if (sectionBlocks.length === 0) {
-      return `<div class="analysis-block">${escapeHtml(analysisText)}</div>`;
+  function renderAnalysis(analysisText, sopIndex, sopTitle) {
+    const blocks = parseAnalysisBlocks(analysisText || '');
+    if (blocks.length === 0) {
+      return `<div class="redline">${escapeHtml(analysisText || '')}</div>`;
     }
 
-    let html = '';
-    const count = sectionBlocks.length;
-    html += `<div class="sections-found">We found <strong>${count}</strong> section${count !== 1 ? 's' : ''} that need${count === 1 ? 's' : ''} updating.</div>`;
-
-    html += sectionBlocks.map((s, secIdx) => {
-      // Store raw values in data attributes for diff preview and refine calls
-      const dataAttrs = [
+    return blocks.map((s, secIdx) => {
+      // The raw values live on the element, for the whole-SOP preview, Refine and push.
+      const attrs = [
         `data-sop="${sopIndex}"`,
         `data-sec="${secIdx}"`,
         `data-name="${escapeAttr(s.section || '')}"`,
         `data-cur="${escapeAttr(s.current || '')}"`,
         `data-why="${escapeAttr(s.why || '')}"`,
+        `data-rew="${escapeAttr(s.rewrite || '')}"`,
         `data-soptitle="${escapeAttr(sopTitle || '')}"`
       ].join(' ');
 
       return `
-      <div class="section-card" ${dataAttrs}>
-        <div class="section-title">${formatInline(s.section || '')}</div>
-        <div class="section-field field-current">
-          <div class="section-field-label">Current wording</div>
-          <div class="section-field-body">${formatText(s.current || '')}</div>
-        </div>
-        <div class="section-field field-why">
-          <div class="section-field-label">Why outdated</div>
-          <div class="section-field-body">${formatText(s.why || '')}</div>
-        </div>
-        <div class="section-field field-rewrite">
-          <div class="section-field-label rewrite-label-row">
-            <span>Suggested rewrite</span>
-            ${DEMO_MODE
-              ? `<span class="refine-disabled" title="Refine uses live AI, disabled in demo.">Refine uses live AI, disabled in demo.</span>`
-              : `<button class="btn-refine" onclick="openRefine(this)" title="Ask AI to refine this suggestion"><i class="ti ti-sparkles" style="font-size:13px" aria-hidden="true"></i> Refine</button>`
-            }
-          </div>
-          <div class="section-field-body rewrite-body" contenteditable="true" spellcheck="false">${s.rewrite || ''}</div>
-          <div class="refine-form" style="display:none;">
-            <textarea class="refine-input" placeholder="Tell AI how to improve this rewrite... (e.g. 'make it shorter', 'keep the numbered list format', 'add a note about exceptions')"></textarea>
-            <div class="refine-actions">
-              <button class="btn-refine-submit" onclick="submitRefine(this)">Generate</button>
-              <button class="btn-refine-cancel" onclick="closeRefine(this)">Cancel</button>
-              <span class="refine-spinner" style="display:none;"><span class="spinner"></span></span>
+      <div class="edit section-card" ${attrs}>
+        <div>
+          <h3 class="step">${sectionTitle(s.section)}</h3>
+          <div class="redline">${renderRedline(s.current || '', s.rewrite || '')}</div>
+          <div class="grounded">The wording being replaced was found in the SOP, so this edit was kept.</div>
+          <div class="field-rewrite">
+            <div class="edit-tools">
+              <button class="link-btn" onclick="toggleEditor(this)">Edit the wording</button>
+              ${DEMO_MODE
+                ? `<span class="muted">Refine needs the live model, so it is off in the demo.</span>`
+                : `<button class="link-btn btn-refine" onclick="openRefine(this)">Refine with Claude</button>`}
+            </div>
+            <div class="rewrite-editor">
+              <div class="rewrite-body" contenteditable="true" spellcheck="false" aria-label="Suggested wording">${escapeHtml(s.rewrite || '')}</div>
+            </div>
+            <div class="refine-form" style="display:none;">
+              <textarea class="refine-input" placeholder="How should it change? For example: make it shorter, or keep the numbered list."></textarea>
+              <div class="refine-actions">
+                <button class="btn solid" onclick="submitRefine(this)">Rewrite</button>
+                <button class="btn" onclick="closeRefine(this)">Cancel</button>
+                <span class="refine-spinner" style="display:none;"><span class="spinner"></span></span>
+              </div>
             </div>
           </div>
         </div>
-        <div class="source-cite"><i class="ti ti-quote" style="font-size:13px" aria-hidden="true"></i>Current wording matched in the source document</div>
+        <aside class="why">
+          <div class="why-label">Why this changed</div>
+          ${formatText(s.why || '')}
+        </aside>
       </div>`;
     }).join('');
-
-    return html;
   }
 
-  // Escape for HTML attribute values (double-quote safe)
-  function escapeAttr(str) {
-    if (typeof str !== 'string') return '';
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/\n/g, '&#10;');
+  function toggleEditor(btn) {
+    const editor = btn.closest('.field-rewrite').querySelector('.rewrite-editor');
+    const open = editor.classList.toggle('open');
+    btn.textContent = open ? 'Done editing' : 'Edit the wording';
+    if (open) editor.querySelector('.rewrite-body').focus();
   }
 
-  // Refine form handlers
+  // Keep the stored rewrite, the redline and any open preview in step with edits.
+  function rewriteChanged(card, text) {
+    card.dataset.rew = text;
+    card.querySelector('.redline').innerHTML = renderRedline(card.dataset.cur, text);
+    const sopIndex = parseInt(card.dataset.sop);
+    const preview = document.getElementById(`full-sop-${sopIndex}`);
+    if (preview && preview.classList.contains('open')) {
+      preview.innerHTML = buildSOPPreview(analysisResults[sopIndex].sop_content, getSectionsFromDOM(sopIndex));
+    } else if (preview) {
+      delete preview.dataset.diffBuilt;
+    }
+  }
+
+  document.getElementById('results-container').addEventListener('input', function (e) {
+    if (!e.target.classList.contains('rewrite-body')) return;
+    const card = e.target.closest('.section-card');
+    if (card) rewriteChanged(card, e.target.innerText.trim());
+  });
+
   function openRefine(btn) {
-    const fieldRewrite = btn.closest('.field-rewrite');
-    const form = fieldRewrite.querySelector('.refine-form');
+    const form = btn.closest('.field-rewrite').querySelector('.refine-form');
     form.style.display = 'block';
     form.querySelector('.refine-input').focus();
     btn.style.display = 'none';
   }
 
   function closeRefine(btn) {
-    const fieldRewrite = btn.closest('.field-rewrite');
-    const form = fieldRewrite.querySelector('.refine-form');
+    const field = btn.closest('.field-rewrite');
+    const form = field.querySelector('.refine-form');
     form.style.display = 'none';
     form.querySelector('.refine-input').value = '';
-    fieldRewrite.querySelector('.btn-refine').style.display = '';
+    const refineBtn = field.querySelector('.btn-refine');
+    if (refineBtn) refineBtn.style.display = '';
   }
 
   async function submitRefine(btn) {
-    const fieldRewrite = btn.closest('.field-rewrite');
-    const form = fieldRewrite.querySelector('.refine-form');
+    const field = btn.closest('.field-rewrite');
+    const form = field.querySelector('.refine-form');
     const card = btn.closest('.section-card');
-    const userInstruction = form.querySelector('.refine-input').value.trim();
-
-    if (!userInstruction) {
+    const instruction = form.querySelector('.refine-input').value.trim();
+    if (!instruction) {
       form.querySelector('.refine-input').focus();
       return;
     }
@@ -781,27 +581,18 @@
           section_name: card.dataset.name,
           current_wording: card.dataset.cur,
           why_outdated: card.dataset.why,
-          suggested_rewrite: fieldRewrite.querySelector('.rewrite-body').innerText.trim(),
-          user_instruction: userInstruction
+          suggested_rewrite: card.dataset.rew,
+          user_instruction: instruction
         })
       });
-
       const data = await response.json();
       if (data.error) {
-        alert('Refine error: ' + data.error);
+        alert('Refine failed: ' + data.error);
         return;
       }
-
-      // Update the editable rewrite body
-      fieldRewrite.querySelector('.rewrite-body').innerText = data.rewrite;
-
-      // Invalidate diff preview so it rebuilds on next open
-      const sopIndex = parseInt(card.dataset.sop);
-      const diffContent = document.getElementById(`full-sop-${sopIndex}`);
-      if (diffContent) delete diffContent.dataset.diffBuilt;
-
+      field.querySelector('.rewrite-body').innerText = data.rewrite;
+      rewriteChanged(card, data.rewrite.trim());
       closeRefine(btn);
-
     } catch (err) {
       alert('Connection error: ' + err.message);
     } finally {
@@ -810,44 +601,21 @@
     }
   }
 
-  // Live-link: rebuild diff preview when user edits a rewrite field while preview is open
-  document.getElementById('results-container').addEventListener('input', function(e) {
-    if (!e.target.classList.contains('rewrite-body')) return;
-    const card = e.target.closest('.section-card');
-    if (!card) return;
-    const sopIndex = parseInt(card.dataset.sop);
-    const diffContent = document.getElementById(`full-sop-${sopIndex}`);
-    if (!diffContent || !diffContent.classList.contains('open')) return;
-    const r = analysisResults[sopIndex];
-    diffContent.innerHTML = buildSOPPreview(r.sop_content, getSectionsFromDOM(sopIndex));
-    // keep diffBuilt set so closing/reopening still works
-    diffContent.dataset.diffBuilt = '1';
-  });
-
   function setLoading(active) {
-    const btn = document.getElementById('btn-analyze');
-    const loading = document.getElementById('loading');
-    btn.disabled = active;
-    loading.style.display = active ? 'flex' : 'none';
+    document.getElementById('btn-analyze').disabled = active;
+    document.getElementById('loading').style.display = active ? 'flex' : 'none';
   }
 
   function showSkeleton() {
-    document.getElementById('impact-card').style.display = 'none';
-    document.getElementById('summary-bar').style.display = 'none';
-    const ab = document.getElementById('auto-run-banner');
-    if (ab) ab.style.display = 'none';
-    const sk = `<div class="skeleton-card"><div class="sk-line lg" style="width:42%;margin-bottom:14px"></div><div class="sk-line" style="width:92%;margin-bottom:9px"></div><div class="sk-line" style="width:78%;margin-bottom:9px"></div><div class="sk-line" style="width:86%"></div></div>`;
-    document.getElementById('results-container').innerHTML = `<div class="skeleton-wrap">${sk}${sk}${sk}</div>`;
+    document.getElementById('doc-head').innerHTML = '';
+    const block = '<div class="sk-line" style="width:92%"></div><div class="sk-line" style="width:78%"></div><div class="sk-line" style="width:86%"></div>';
+    document.getElementById('results-container').innerHTML =
+      `<div class="skeleton"><div class="sk-line lg"></div>${block}${block}</div>`;
   }
 
   function clearResults() {
+    document.getElementById('doc-head').innerHTML = '';
     document.getElementById('results-container').innerHTML = '';
-    document.getElementById('summary-bar').style.display = 'none';
-    document.getElementById('summary-bar').innerHTML = '';
-    document.getElementById('impact-card').style.display = 'none';
-    document.getElementById('impact-card').innerHTML = '';
-    const ab = document.getElementById('auto-run-banner');
-    if (ab) { ab.style.display = 'none'; ab.innerHTML = ''; }
   }
 
   function showError(msg) {
@@ -858,16 +626,6 @@
 
   function hideError() {
     document.getElementById('error-bar').style.display = 'none';
-  }
-
-  function escapeHtml(str) {
-    if (typeof str !== 'string') return str;
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 </script>
 

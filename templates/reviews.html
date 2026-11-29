@@ -1,89 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+{% include '_head.html' %}
   <title>Review queue &middot; SOPatch</title>
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Mono&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.3.0/dist/tabler-icons.min.css"/>
-  <link rel="stylesheet" href="/static/style.css"/>
-  <script>
-    (function () {
-      try {
-        var t = localStorage.getItem('sopatch-theme');
-        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = t;
-      } catch (e) {}
-    })();
-  </script>
-  <style>
-    body { overflow: auto !important; }
-    .q-wrap { max-width: 860px; margin: 0 auto; padding: 28px 24px 80px; }
-    .q-title { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
-    .q-sub { font-size: 13px; color: var(--text-2); margin: 4px 0 22px; }
-    .notfound {
-      background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border);
-      border-radius: var(--r); padding: 10px 14px; font-size: 13px; margin-bottom: 18px;
-    }
-    .q-table { width: 100%; border-collapse: collapse; background: var(--surface);
-               border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
-    .q-table th {
-      text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
-      text-transform: uppercase; color: var(--text-3); padding: 11px 14px;
-      border-bottom: 1px solid var(--border); background: var(--surface-2);
-    }
-    .q-table td { padding: 13px 14px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
-    .q-table tr:last-child td { border-bottom: none; }
-    .q-table tbody tr { cursor: pointer; }
-    .q-table tbody tr:hover { background: var(--surface-2); }
-    .q-src { font-weight: 600; color: var(--text); }
-    .q-src a { color: inherit; text-decoration: none; }
-    .q-when { font-family: var(--mono); font-size: 12px; color: var(--text-3); }
-    .status-badge {
-      display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 600; border: 1px solid transparent; white-space: nowrap;
-    }
-    .status-pending  { background: var(--warn-bg);    color: var(--warn-text);    border-color: var(--warn-border); }
-    .status-approved { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
-    .status-rejected { background: var(--danger-bg);  color: var(--danger-text);  border-color: var(--danger-border); }
-    .empty {
-      text-align: center; padding: 60px 20px; color: var(--text-2);
-      border: 1px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface);
-    }
-    .empty i { font-size: 30px; color: var(--text-3); }
-    .empty-title { font-weight: 600; color: var(--text); margin: 12px 0 4px; }
-    .empty code { font-family: var(--mono); background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
-  </style>
 </head>
 <body>
 
-<div class="header">
-  <a href="/" class="brand-lockup brand-link" title="SOPatch home" aria-label="SOPatch home">
-    <div class="brand-mark"><i class="ti ti-file-diff" aria-hidden="true"></i></div>
-    <span class="brand-name">SOPatch</span>
-  </a>
-  <span class="header-divider"></span>
-  <nav class="nav-tabs">
-    <a href="/" class="nav-tab"><i class="ti ti-layout-dashboard" aria-hidden="true"></i>Dashboard</a>
-    <a href="/reviews" class="nav-tab active"><i class="ti ti-inbox" aria-hidden="true"></i>Review queue</a>
-  </nav>
-  <div class="header-right">
-    <nav class="header-nav">
-      <a href="https://github.com/willtam65/SOPatch" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-    <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle light or dark theme"><i class="ti ti-moon" aria-hidden="true"></i></button>
-    <span class="avatar">WT</span>
-  </div>
-</div>
+{% set active = 'reviews' %}
+{% include '_topbar.html' %}
 
-{% if demo_mode %}
-<div class="demo-banner">DEMO MODE: sample data, no live Confluence connection</div>
-{% endif %}
-
-<div class="q-wrap">
-  <div class="q-title">Review queue</div>
-  <div class="q-sub">Every automated run SOPatch has flagged for a human to approve, newest first.</div>
+<main class="page">
+  <h1>Review queue</h1>
+  <div class="byline">Each run SOPatch made after a Jira event, newest first. Nothing reaches Confluence until someone approves it.</div>
 
   {% if not_found_id %}
   <div class="notfound">Review #{{ not_found_id }} was not found. It may have been cleared.</div>
@@ -92,45 +20,27 @@
   {% if runs %}
   <table class="q-table">
     <thead>
-      <tr><th>Source</th><th>Flagged</th><th>Detected</th><th>Status</th></tr>
+      <tr><th>#</th><th>Source</th><th>Flagged</th><th>Detected</th><th>Status</th></tr>
     </thead>
     <tbody>
       {% for r in runs %}
       <tr onclick="location.href='/review/{{ r.id }}'">
+        <td class="q-when">{{ r.id }}</td>
         <td class="q-src"><a href="/review/{{ r.id }}">{{ r.source }}</a></td>
         <td>{{ r.affected_count }} SOP{{ '' if r.affected_count == 1 else 's' }}</td>
-        <td class="q-when">{{ r.created_at }}</td>
-        <td>
-          <span class="status-badge status-{{ r.status }}">
-            <i class="ti {{ 'ti-clock' if r.status == 'pending' else ('ti-circle-check' if r.status == 'approved' else 'ti-circle-x') }}" aria-hidden="true"></i>
-            {{ r.status }}
-          </span>
-        </td>
+        <td class="q-when">{{ r.created_at | when }}</td>
+        <td><span class="status-badge status-{{ r.status }}">{{ r.status }}</span></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
   {% else %}
-  <div class="empty">
-    <i class="ti ti-inbox-off" aria-hidden="true"></i>
-    <div class="empty-title">No reviews yet</div>
-    <div>Runs appear here when the Jira webhook fires. In demo mode, POST the sample payload to <code>/webhook/jira</code> to create one.</div>
+  <div class="empty-queue">
+    <h2>No reviews yet</h2>
+    <p>A run shows up here when the Jira webhook fires. In demo mode, use Simulate a Jira release on the dashboard, or POST the sample payload to <code>/webhook/jira</code>.</p>
   </div>
   {% endif %}
-</div>
+</main>
 
-<script>
-  function syncThemeIcon() {
-    const icon = document.querySelector('#theme-toggle i');
-    if (icon) icon.className = document.documentElement.dataset.theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
-  }
-  function toggleTheme() {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('sopatch-theme', next); } catch (e) {}
-    syncThemeIcon();
-  }
-  syncThemeIcon();
-</script>
 </body>
 </html>
